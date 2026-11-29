@@ -155,6 +155,37 @@ class AuthAccessIntegrationTest {
         assertThat(invalidEmail.path("message")).isEqualTo(wrongPassword.get("message"));
     }
 
+    // QC-40: BCrypt reads only 72 bytes, so a longer password must be refused instead of being cut short.
+    @Test
+    void passwordLimitCountsBytesAndIsNeverTruncated() throws Exception {
+        String email = email();
+        for (String tooLong : List.of("a".repeat(73), "\u00e9".repeat(37))) {
+            JsonNode error = registerWith(email, tooLong).expect(422);
+            assertThat(error.path("error").asText()).isEqualTo("VALIDATION_FAILED");
+            assertThat(error.path("fieldErrors").findValuesAsText("field")).containsExactly("password");
+        }
+        String longest = "\u00e9".repeat(36); // 36 characters, 72 bytes
+        registerWith(email, longest).expect(201);
+        login(email, longest).expect(200);
+        assertThat(login(email, longest + "x").expect(401).path("error").asText()).isEqualTo("INVALID_CREDENTIALS");
+    }
+
+    @Test
+    void incompleteOrOversizedSignInGetsTheSamePublicErrorAsAWrongPassword() throws Exception {
+        String email = email();
+        register(email).expect(201);
+        JsonNode wrongPassword = login(email, UUID.randomUUID().toString()).expect(401);
+        for (Map<String, String> body : List.of(Map.<String, String>of(), Map.of("email", email),
+                Map.of("password", PASSWORD), Map.of("email", " ", "password", PASSWORD),
+                Map.of("email", email, "password", " "), Map.of("email", "a".repeat(321), "password", PASSWORD))) {
+            assertThat(request("POST", "/api/auth/login", body, null).expect(401)).isEqualTo(wrongPassword);
+        }
+        assertThat(request("POST", "/api/auth/register", Map.of(), null).expect(422).path("fieldErrors")
+                .findValuesAsText("field")).containsOnly("email", "password", "displayName");
+        assertThat(request("POST", "/api/auth/login", List.of(), null).expect(400).path("error").asText())
+                .isEqualTo("INVALID_REQUEST");
+    }
+
     @Test
     void visitorsCanBrowseButCannotCreatePlaySubmitOrReadHistory() throws Exception {
         JsonNode catalog = request("GET", "/api/quizzes", null, null).expect(200);
@@ -208,6 +239,12 @@ class AuthAccessIntegrationTest {
         assertThat(request("POST", categories, Map.of("name", " \t "), admin).expect(422)
                 .findValuesAsText("field")).containsExactly("name");
         request("PATCH", category, Map.of("name", ""), admin).expect(422);
+        // QC-40: PostgreSQL text cannot hold a null character, so this is a validation error and not a crash.
+        var nullCharacter = Map.of("name", "Null" + (char) 0 + "character");
+        for (Reply reply : List.of(request("POST", categories, nullCharacter, admin),
+                request("PATCH", category, nullCharacter, admin))) {
+            assertThat(reply.expect(422).findValuesAsText("field")).containsExactly("name");
+        }
         request("POST", categories, Map.of("name", "a".repeat(256)), admin).expect(422);
         assertThat(request("POST", categories, Map.of("name", " " + name + " "), admin).expect(409)
                 .path("error").asText()).isEqualTo("CATEGORY_NAME_CONFLICT");
@@ -583,8 +620,12 @@ class AuthAccessIntegrationTest {
     }
 
     private Reply register(String email) throws Exception {
+        return registerWith(email, PASSWORD);
+    }
+
+    private Reply registerWith(String email, String password) throws Exception {
         return request("POST", "/api/auth/register",
-                Map.of("email", email, "displayName", "Test Player", "password", PASSWORD), null);
+                Map.of("email", email, "displayName", "Test Player", "password", password), null);
     }
 
     private Reply login(String email, String password) throws Exception {
