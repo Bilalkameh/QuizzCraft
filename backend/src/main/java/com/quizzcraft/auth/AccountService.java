@@ -20,6 +20,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 
 import com.quizzcraft.auth.AuthController.Login;
+import com.quizzcraft.common.ApiError;
 import com.quizzcraft.auth.AuthController.LoginResult;
 import com.quizzcraft.auth.AuthController.Registration;
 import com.quizzcraft.auth.AuthController.User;
@@ -51,9 +52,9 @@ class AccountService {
 
     User register(Registration request) {
         if (exceedsBcryptLimit(request.password())) {
-            var field = new AuthError.FieldError("password", "Use at most 72 UTF-8 bytes");
+            var field = new ApiError.FieldError("password", "Use at most 72 UTF-8 bytes");
             throw new Failure(HttpStatus.UNPROCESSABLE_ENTITY,
-                    new AuthError("VALIDATION_FAILED", "Check the registration fields", List.of(field)));
+                    new ApiError("VALIDATION_FAILED", "Check the registration fields", List.of(field)));
         }
         return jdbc.sql("""
                 INSERT INTO users (email, display_name, password_hash, role)
@@ -66,7 +67,7 @@ class AccountService {
                 .param("hash", passwordEncoder.encode(request.password()))
                 .query(USER_ROW).optional()
                 .orElseThrow(() -> new Failure(HttpStatus.CONFLICT,
-                        AuthError.of("EMAIL_TAKEN", "That email is already registered")));
+                        ApiError.of("EMAIL_TAKEN", "That email is already registered")));
     }
 
     LoginResult login(Login request) {
@@ -96,7 +97,7 @@ class AccountService {
     User findUser(long id) {
         return jdbc.sql("SELECT id, email, display_name, role FROM users WHERE id = :id")
                 .param("id", id).query(USER_ROW).optional()
-                .orElseThrow(() -> new Failure(HttpStatus.UNAUTHORIZED, AuthError.of("UNAUTHORIZED", "Sign in to continue")));
+                .orElseThrow(() -> new Failure(HttpStatus.UNAUTHORIZED, ApiError.of("UNAUTHORIZED", "Sign in to continue")));
     }
 
     private static boolean exceedsBcryptLimit(String password) {
@@ -104,14 +105,14 @@ class AccountService {
     }
 
     private static Failure invalidCredentials() {
-        return new Failure(HttpStatus.UNAUTHORIZED, AuthError.of("INVALID_CREDENTIALS", "Invalid email or password"));
+        return new Failure(HttpStatus.UNAUTHORIZED, ApiError.of("INVALID_CREDENTIALS", "Invalid email or password"));
     }
 
     static final class Failure extends RuntimeException {
         final HttpStatus status;
-        final AuthError error;
+        final ApiError error;
 
-        Failure(HttpStatus status, AuthError error) {
+        Failure(HttpStatus status, ApiError error) {
             super(error.message());
             this.status = status;
             this.error = error;

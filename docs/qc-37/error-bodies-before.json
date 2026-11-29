@@ -1,0 +1,46 @@
+{
+  "security: signed out (401)": {
+    "status": 401,
+    "body": "{\"error\":\"UNAUTHORIZED\",\"message\":\"Sign in to continue\",\"fieldErrors\":[]}"
+  },
+  "security: regular user on admin route (403)": {
+    "status": 403,
+    "body": "{\"error\":\"FORBIDDEN\",\"message\":\"Access denied\",\"fieldErrors\":[]}"
+  },
+  "auth: wrong password (401)": {
+    "status": 401,
+    "body": "{\"error\":\"INVALID_CREDENTIALS\",\"message\":\"Invalid email or password\",\"fieldErrors\":[]}"
+  },
+  "auth: invalid registration (422, fieldErrors)": {
+    "status": 422,
+    "body": "{\"error\":\"VALIDATION_FAILED\",\"message\":\"Check the registration fields\",\"fieldErrors\":[{\"field\":\"displayName\",\"message\":\"must not be blank\"},{\"field\":\"email\",\"message\":\"must be a well-formed email address\"},{\"field\":\"password\",\"message\":\"must not be blank\"}]}"
+  },
+  "auth: malformed JSON (400)": {
+    "status": 400,
+    "body": "{\"error\":\"INVALID_REQUEST\",\"message\":\"Expected a valid JSON request body\",\"fieldErrors\":[]}"
+  },
+  "maker: unknown quiz (404)": {
+    "status": 404,
+    "body": "{\"error\":\"QUIZ_NOT_FOUND\",\"message\":\"Quiz was not found\",\"fieldErrors\":[]}"
+  },
+  "maker: publish empty draft (422, fieldErrors)": {
+    "status": 422,
+    "body": "{\"error\":\"VALIDATION_FAILED\",\"message\":\"Quiz cannot be published\",\"fieldErrors\":[{\"field\":\"categoryId\",\"message\":\"Choose an active category\"},{\"field\":\"difficulty\",\"message\":\"Choose Easy, Medium or Hard\"},{\"field\":\"questions\",\"message\":\"Add at least one question\"},{\"field\":\"title\",\"message\":\"Enter a title\"}]}"
+  },
+  "maker: malformed draft JSON (400)": {
+    "status": 400,
+    "body": "{\"error\":\"INVALID_REQUEST\",\"message\":\"Expected a valid JSON draft\",\"fieldErrors\":[]}"
+  },
+  "play: unknown revision (404)": {
+    "status": 404,
+    "body": "{\"error\":\"NOT_FOUND\",\"message\":\"Published quiz revision unavailable\",\"fieldErrors\":[]}"
+  },
+  "play: malformed JSON (400)": {
+    "status": 400,
+    "body": "{\"error\":\"INVALID_REQUEST\",\"message\":\"Expected a valid JSON request body\",\"fieldErrors\":[]}"
+  },
+  "attempt: unknown attempt (404)": {
+    "status": 404,
+    "body": "{\"error\":\"NOT_FOUND\",\"message\":\"Attempt not found\",\"fieldErrors\":[]}"
+  }
+}
