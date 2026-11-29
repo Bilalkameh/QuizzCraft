@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <!-- Original artwork for QuizzCraft (category background: Geography). -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bfe3f5"/>
+      <stop offset="1" stop-color="#eaf6ee"/>
+    </linearGradient>
+    <linearGradient id="river" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7cc3e6"/>
+      <stop offset="1" stop-color="#4f9fcc"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <circle cx="1310" cy="170" r="70" fill="#ffe7a3"/>
+  <g fill="#ffffff" opacity="0.85">
+    <ellipse cx="300" cy="150" rx="110" ry="30"/>
+    <ellipse cx="370" cy="130" rx="70" ry="30"/>
+    <ellipse cx="980" cy="110" rx="90" ry="24"/>
+  </g>
+  <path d="M0 560 L220 330 L360 470 L560 250 L760 500 L920 360 L1120 560 L1300 380 L1600 600 L1600 900 L0 900 Z" fill="#9cc7a6"/>
+  <path d="M560 250 L620 315 L585 305 L560 330 L530 300 L505 310 Z" fill="#ffffff"/>
+  <path d="M220 330 L262 375 L236 368 L220 385 L200 366 L182 372 Z" fill="#ffffff"/>
+  <path d="M0 680 L300 560 L620 690 L900 600 L1250 710 L1600 620 L1600 900 L0 900 Z" fill="#7fb28b"/>
+  <path d="M760 900 C 820 800, 640 760, 720 690 S 900 640, 980 600 S 1120 560, 1180 540" fill="none" stroke="url(#river)" stroke-width="38" stroke-linecap="round"/>
+  <g transform="translate(150 760)" fill="none" stroke="#3d6b4f" stroke-width="3" opacity="0.55">
+    <circle r="70"/>
+    <circle r="54" stroke-dasharray="4 8"/>
+    <path d="M0 -88 L14 0 L0 88 L-14 0 Z" fill="#3d6b4f"/>
+    <path d="M-88 0 L0 -14 L88 0 L0 14 Z"/>
+  </g>
+  <g stroke="#3d6b4f" stroke-width="2" opacity="0.25" fill="none">
+    <path d="M0 450 Q 400 420 800 450 T 1600 450"/>
+    <path d="M800 0 Q 770 450 800 900"/>
+  </g>
+</svg>

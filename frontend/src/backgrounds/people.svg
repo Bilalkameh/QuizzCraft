@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <!-- Original artwork for QuizzCraft (category background: People). A gallery wall of portrait frames. -->
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6ead6"/>
+      <stop offset="1" stop-color="#ead6b8"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e2be72"/>
+      <stop offset="1" stop-color="#a87a2e"/>
+    </linearGradient>
+    <g id="bust">
+      <circle cx="0" cy="-28" r="34"/>
+      <path d="M-62 60 C -60 12, -30 2, 0 2 S 60 12, 62 60 Z"/>
+    </g>
+  </defs>
+  <rect width="1600" height="900" fill="url(#wall)"/>
+  <rect y="760" width="1600" height="140" fill="#c9a77a"/>
+  <rect y="752" width="1600" height="10" fill="#b48f5f"/>
+  <g transform="translate(240 300)">
+    <ellipse rx="130" ry="165" fill="url(#gold)"/>
+    <ellipse rx="108" ry="142" fill="#e9dcc3"/>
+    <use href="#bust" fill="#9c8466" transform="translate(0 20)"/>
+  </g>
+  <g transform="translate(640 230)">
+    <rect x="-120" y="-120" width="240" height="240" fill="url(#gold)"/>
+    <rect x="-100" y="-100" width="200" height="200" fill="#dfe6e0"/>
+    <use href="#bust" fill="#7f9184" transform="translate(0 20)"/>
+  </g>
+  <g transform="translate(1010 360)">
+    <ellipse rx="110" ry="140" fill="url(#gold)"/>
+    <ellipse rx="90" ry="118" fill="#e8d6d2"/>
+    <use href="#bust" fill="#a07c74" transform="translate(0 18) scale(0.85)"/>
+  </g>
+  <g transform="translate(1380 250)">
+    <rect x="-110" y="-150" width="220" height="300" fill="url(#gold)"/>
+    <rect x="-90" y="-130" width="180" height="260" fill="#dcdcea"/>
+    <use href="#bust" fill="#7d7fa2" transform="translate(0 25)"/>
+  </g>
+  <g stroke="#8a6a3e" stroke-width="2" opacity="0.6">
+    <path d="M240 135 L240 95"/><path d="M640 110 L640 70"/><path d="M1010 220 L1010 180"/><path d="M1380 100 L1380 60"/>
+  </g>
+  <g fill="#8a6a3e" opacity="0.35" font-family="Georgia, serif" font-size="56">
+    <text x="420" y="650">♪</text><text x="820" y="600">♫</text><text x="1200" y="680">♪</text>
+  </g>
+</svg>

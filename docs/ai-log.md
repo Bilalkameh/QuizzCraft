@@ -152,3 +152,12 @@ The new lifecycle check failed with 404 on the starting commit, then passed with
 Hady asked Codex to fetch the updated master and redo the integration for his open PR. Master at `e7bab20` and the QC-35 branch at `dff51e4` both added an **Admin** link. Codex resolved the navigation conflict with one admin entry and separate Categories and Quizzes sections, and preserved both teams' AI-log entries.
 
 All 34 PostgreSQL-backed tests passed. Chromium verified both admin workflows, including removal from a retired category and private history after an application and database restart. ESLint and the production build passed. [Combined verification](qc-35-evidence.md#integration-with-qc-34-on-29-november)
+
+## 2026-11-29 · No ticket yet · category background pictures
+
+- **Tool and request** — Claude Code (Claude Opus 5.5). Rim asked for background pictures on two local quizzes, then changed the request to one picture per category, shown behind any quiz in that category.
+- **Inputs** — `master` at `de950e0` (including QC-34 and QC-35). The public quiz detail route (`GET /api/quizzes/{id}`) already returns the category, so no backend change was needed. Branch `category-backgrounds`.
+- **Human decisions** — Rim chose original drawings over third-party or public-domain images, and a team feature over a local-only change. Rim stopped the first ticket draft, which described per-quiz pictures, to change the scope. A second ticket attempt was blocked by Claude Code's permission check, so this work has no Jira ticket yet. Commits carry no Claude attribution, at Rim's request.
+- **Implementation** — Five original SVGs, one per category. `CategoryBackdrop.jsx` matches the category name and renders the picture full-page into `<body>`. `PlayQuiz` and `AttemptResult` use it, and the quiz shows on a translucent card. See [category-backgrounds.md](category-backgrounds.md).
+- **Checks** — `npm.cmd run lint` and `npm.cmd run build` passed. A headless Edge run showed the picture for all five categories and on a result page. The first layout placed the picture inside the panel, and it was fixed by rendering into `<body>`.
+- **Review** — Rim's review is pending. A Jira ticket is needed before merging.

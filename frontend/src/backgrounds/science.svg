@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <!-- Original artwork for QuizzCraft (category background: Science). -->
+  <defs>
+    <radialGradient id="space" cx="0.3" cy="0.3" r="1">
+      <stop offset="0" stop-color="#3b4a8c"/>
+      <stop offset="1" stop-color="#151a3a"/>
+    </radialGradient>
+    <radialGradient id="planet" cx="0.35" cy="0.35" r="0.8">
+      <stop offset="0" stop-color="#ffd59a"/>
+      <stop offset="1" stop-color="#d9824a"/>
+    </radialGradient>
+    <radialGradient id="small" cx="0.35" cy="0.35" r="0.8">
+      <stop offset="0" stop-color="#b6e3ff"/>
+      <stop offset="1" stop-color="#3f7fc4"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#space)"/>
+  <g fill="#ffffff">
+    <circle cx="120" cy="90" r="2"/><circle cx="260" cy="210" r="1.5"/><circle cx="420" cy="70" r="2.5"/>
+    <circle cx="610" cy="160" r="1.5"/><circle cx="760" cy="60" r="2"/><circle cx="900" cy="230" r="1.5"/>
+    <circle cx="1040" cy="120" r="2"/><circle cx="1500" cy="80" r="2.5"/><circle cx="1450" cy="320" r="1.5"/>
+    <circle cx="180" cy="520" r="2"/><circle cx="330" cy="760" r="1.5"/><circle cx="560" cy="840" r="2"/>
+    <circle cx="980" cy="800" r="1.5"/><circle cx="1180" cy="860" r="2"/><circle cx="1540" cy="700" r="2"/>
+    <circle cx="700" cy="520" r="1.5"/><circle cx="60" cy="330" r="1.5"/><circle cx="1260" cy="40" r="1.5"/>
+  </g>
+  <g transform="translate(1250 300)">
+    <ellipse rx="230" ry="46" fill="none" stroke="#f3c48b" stroke-width="10" opacity="0.7" transform="rotate(-18)"/>
+    <circle r="130" fill="url(#planet)"/>
+    <path d="M-218 70 A 230 46 -18 0 0 214 -76" fill="none" stroke="#f3c48b" stroke-width="10" opacity="0.9" transform="rotate(0)"/>
+  </g>
+  <circle cx="280" cy="300" r="60" fill="url(#small)"/>
+  <circle cx="1460" cy="700" r="28" fill="#c9c3e8"/>
+  <g transform="translate(330 690)" fill="none" stroke="#9fd6ff" stroke-width="4" opacity="0.75">
+    <ellipse rx="120" ry="42"/>
+    <ellipse rx="120" ry="42" transform="rotate(60)"/>
+    <ellipse rx="120" ry="42" transform="rotate(-60)"/>
+    <circle r="16" fill="#9fd6ff"/>
+  </g>
+  <path d="M820 120 l120 70" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+</svg>
