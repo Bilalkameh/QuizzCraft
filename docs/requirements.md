@@ -271,16 +271,44 @@ Expected filter results, observed on a fresh database with [`qc-20-catalog-check
 
 ### 6.7 Traceability matrix
 
-Fill one row per requirement as evidence comes in. Example chain: `PLAY-01 → QC-29 → [commit/PR] → [test name] → [observed result]`.
+Each row is one **M** requirement. Unless noted, the observed result is from the QC-42 rehearsal at `abb98a2` + `85a9046` on 2026-11-29 ([evidence](qc-42-evidence.md)), on a clean clone with a fresh database. PR numbers are GitHub pull requests.
 
-| Req | Ticket | Commit / PR | Named test or UAT step | Observed result | Date |
-|---|---|---|---|---|---|
-| CAT-02 | QC-22, QC-23 | | UAT-1 step 3 | | |
-| PLAY-01 | QC-29 | | | | |
-| MOD-03 / MOD-04 | QC-35 | [Verification](qc-35-evidence.md) | onlyAnAdminCanRemoveAPublishedQuiz and UAT-5 | Admin confirmed removal (204). The public detail and play routes returned 404. A regular user's removal returned 403. | 2026-11-29 |
-| PLAY-06 | QC-29, QC-35 | [Verification](qc-35-evidence.md) | UAT-5, submit an open play screen | Submission returned 410 and the player's attempt list stayed empty. | 2026-11-29 |
-| REV-04 | QC-31, QC-35 | [Verification](qc-35-evidence.md) | attemptKeepsItsOriginalRevisionAfterRepublicationRemovalAndRestart and UAT-5 | The owner reopened identical feedback after restart. A second player received 403. | 2026-11-29 |
-| … | | | | | |
+| Req | Ticket | PR | Named test or UAT step | Observed result |
+|---|---|---|---|---|
+| CAT-01 | QC-22, QC-23 | #4, #5 | UAT-1 catalog; CatalogFilterIntegrationTest | 3 published quizzes, each card with title, description, category, difficulty and format |
+| CAT-02 | QC-22, QC-23 | #4, #5 | UAT-1 Science + Easy + True/false, Clear filters | Only Planets Warm-Up, and Clear filters restores all 3 |
+| CAT-03 | QC-22 | #4 | UAT-1 combined filter; CatalogFilterIntegrationTest | The mixed Planets Warm-Up matches the true/false filter and appears once |
+| CAT-04 | QC-22, QC-23 | #4, #5 | UAT-1 Science + Hard | "No quizzes match these filters." with Clear filters, and the API returns `items: []` |
+| CAT-05 | QC-20, QC-22 | #3, #4 | UAT-1; `qc-20-catalog-check.sql` | Moon Basics draft absent from every filter, and `GET /api/quizzes/104` returns 404 |
+| ACC-01 | QC-21, QC-24 | #9, #10 | UAT-2 register and sign in; AuthAccessIntegrationTest | Register signs in automatically. Duplicate email: UI message and 409 `EMAIL_TAKEN`. |
+| ACC-02 | QC-21, QC-24 | #9, #10 | UAT-2 wrong password | One generic error and 401 `INVALID_CREDENTIALS` |
+| ACC-03 | QC-21, QC-24 | #9, #10 | UAT-1 Start quiz; UAT-2 signed-out API calls | Redirect to sign-in. Signed-out create, play and history return 401. |
+| ACC-04 | QC-21 | #9 | UAT-2 register with `role: ADMIN` | Admin route 403, and no Admin menu |
+| ACC-05 | QC-19, QC-21 | #1, #9 | UAT-2 after the PostgreSQL and Spring Boot restart | playerA and playerB sign in again |
+| MAKE-01 | QC-27, QC-32 | #13, #7 | UAT-3 save, sign out and in, reopen | Draft intact and absent from the catalog |
+| MAKE-02 | QC-27, QC-32 | #13, #7 | UAT-3 | 1 MC and 1 TF question, and TF is exactly True/False |
+| MAKE-03 | QC-27, QC-32 | #13, #7 | UAT-3 publish with Q2 incomplete | 422, with question 2 highlighted: "Exactly one choice must be correct" |
+| MAKE-04 | QC-27, QC-32 | #13, #7 | UAT-3 publish | Revision 1 appears straight away under Geography + Easy |
+| MAKE-05 | QC-27, QC-32 | #13, #7 | UAT-3 playerB PUT and publish | 403 for both |
+| MAKE-06 | QC-27, QC-36, QC-37 | #13, #23, #22 | UAT-3 republish; UAT-4 admin republish; PublishedContentGuardIntegrationTest | Revision 2 published, and revision 1 rows unchanged |
+| PLAY-01 | QC-29 | #12 | UAT-4; PlaySubmissionIntegrationTest | Attempt 7001: correct, wrong and blank scored **1/3** |
+| PLAY-02 | QC-29, QC-33 | #12, #8 | UAT-4 play payload | No `isCorrect`, `correctChoiceId`, `correct` or `points` |
+| PLAY-03 | QC-33 | #8 | UAT-4 change, clear, skip | Request body `[5001→9002, 5002→9004, 5003→null]` |
+| PLAY-04 | QC-29 | #12 | UAT-4; PlaySubmissionIntegrationTest | Submitted to the opened revision 1001. Invalid choices return 422. |
+| PLAY-05 | QC-29, QC-33 | #12, #8 | UAT-4 result | Score with ✓/✗, chosen and correct answer only after submitting |
+| PLAY-06 | QC-29, QC-35 | #12, #21 | UAT-5 submit while removed; earlier QC-35 run | 410 message and no attempt saved |
+| REV-01 | QC-31, QC-33 | #14, #15, #8 | UAT-4 after the admin republish | 7001 still shows revision 1001's question and 1/3 |
+| REV-02 | QC-29, QC-31, QC-33 | #12, #15, #8 | UAT-4 retake | 7002 is separate (3/3), and history lists both |
+| REV-03 | QC-31, QC-33 | #15, #8 | UAT-4 cross-user read | 403 for another player and 401 signed out |
+| REV-04 | QC-31, QC-35, QC-42 | #15, #21 | UAT-5 after the restart; attemptKeepsItsOriginalRevisionAfterRepublicationRemovalAndRestart | 7001 reopens at 1/3, and history shows "Quiz removed" |
+| MOD-01 | QC-34 | #19 | UAT-5 categories | "History" created and renamed "World History", persisted after the restart |
+| MOD-02 | QC-34 | #19 | UAT-5 retire Science | Still filters to Planets Warm-Up. A draft with Science returns 422 "Category is retired". |
+| MOD-03 | QC-35 | #21 | UAT-5 removal; onlyAnAdminCanRemoveAPublishedQuiz | Absent from the catalog, and detail and play return 404 |
+| MOD-04 | QC-34, QC-35 | #19, #21 | UAT-5 playerA admin calls | DELETE quiz and POST category return 403, and no Admin menu |
+| ENG-01 | QC-19 | #1 | QC-42 README steps 1–5 | React and API respond on a clean clone |
+| ENG-02 | QC-20 | #3 | `qc-20-catalog-check.sql` on a fresh database | Every §6.4 title, all filters and the next ids 105/1002 as expected |
+| ENG-03 | QC-18 | #2 | UAT-2–5 API-level denials and validation | Every 401/403/404/409/410/422 check passed without the UI |
+| ENG-04 | QC-42 | fix `85a9046` (PR pending) | [QC-42 evidence](qc-42-evidence.md) | **Blocked at `abb98a2`.** With the fix: 61 tests, UAT 42/42 + 7/7. Run 2 on the merged commit is pending. |
 
 ## 7. Assumptions and open decisions
 

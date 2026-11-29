@@ -1,0 +1,212 @@
+[
+  {
+    "id": "CAT-01",
+    "ok": true,
+    "label": "catalog shows the 3 published quizzes: Planets Warm-Up, Rivers and Mountains, Fractions Challenge"
+  },
+  {
+    "id": "CAT-01",
+    "ok": true,
+    "label": "card shows title, description, category, difficulty and format"
+  },
+  {
+    "id": "CAT-02/03/05",
+    "ok": true,
+    "label": "Science + Easy + True/false shows only Planets Warm-Up (mixed quiz once, draft Moon Basics absent)"
+  },
+  {
+    "id": "CAT-02",
+    "ok": true,
+    "label": "Clear filters restores all 3 quizzes"
+  },
+  {
+    "id": "CAT-04",
+    "ok": true,
+    "label": "Science + Hard shows \"No quizzes match these filters.\""
+  },
+  {
+    "id": "CAT-05",
+    "ok": true,
+    "label": "GET /api/quizzes/104 (private draft) returns 404"
+  },
+  {
+    "id": "ACC-03",
+    "ok": true,
+    "label": "signed out, Start quiz redirects to sign-in"
+  },
+  {
+    "id": "ACC-01",
+    "ok": true,
+    "label": "registered playerA and playerB through /register, each signed in automatically"
+  },
+  {
+    "id": "ACC-01",
+    "ok": true,
+    "label": "duplicate email: UI message and API 409 EMAIL_TAKEN"
+  },
+  {
+    "id": "ACC-02",
+    "ok": true,
+    "label": "wrong password: one generic UI error and API 401 INVALID_CREDENTIALS"
+  },
+  {
+    "id": "ACC-01",
+    "ok": true,
+    "label": "playerA signs in"
+  },
+  {
+    "id": "ACC-04/MOD-04",
+    "ok": true,
+    "label": "no Admin menu for a regular user"
+  },
+  {
+    "id": "ACC-04",
+    "ok": true,
+    "label": "register with role ADMIN, then POST /api/admin/categories -> 403"
+  },
+  {
+    "id": "ACC-03",
+    "ok": true,
+    "label": "signed out POST /api/my/quizzes -> 401"
+  },
+  {
+    "id": "ACC-03",
+    "ok": true,
+    "label": "signed out GET /api/quizzes/101/play -> 401"
+  },
+  {
+    "id": "ACC-03",
+    "ok": true,
+    "label": "signed out GET /api/me/attempts -> 401"
+  },
+  {
+    "id": "MAKE-01",
+    "ok": true,
+    "label": "draft reopened intact after sign-out and sign-in"
+  },
+  {
+    "id": "MAKE-01",
+    "ok": true,
+    "label": "the draft is not in the catalog"
+  },
+  {
+    "id": "MAKE-02",
+    "ok": true,
+    "label": "TF question has exactly True/False"
+  },
+  {
+    "id": "MAKE-03",
+    "ok": true,
+    "label": "publish without a correct choice on Q2 -> 422, Q2 highlighted: Quiz cannot be publishedQuestion 2: Exactly one choice must be correct"
+  },
+  {
+    "id": "MAKE-04",
+    "ok": true,
+    "label": "published straight into the catalog (Geography + Easy: Ocean Basics mx20v4ah)"
+  },
+  {
+    "id": "MAKE-05",
+    "ok": true,
+    "label": "playerB PUT playerA's draft -> 403"
+  },
+  {
+    "id": "MAKE-05",
+    "ok": true,
+    "label": "playerB publish of playerA's quiz -> 403"
+  },
+  {
+    "id": "MAKE-06",
+    "ok": true,
+    "label": "playerA edits and republishes as revision 2"
+  },
+  {
+    "id": "PLAY-02",
+    "ok": true,
+    "label": "play payload has no answer key"
+  },
+  {
+    "id": "PLAY-03/04",
+    "ok": true,
+    "label": "changed, cleared and skipped answers sent as the final screen state to revision 1001"
+  },
+  {
+    "id": "PLAY-01/05",
+    "ok": true,
+    "label": "attempt 7001: 1/3 with feedback"
+  },
+  {
+    "id": "REV-02",
+    "ok": true,
+    "label": "retake is a separate attempt; history lists 7002 and 7001"
+  },
+  {
+    "id": "REV-03",
+    "ok": true,
+    "label": "playerA GET /api/attempts/7001 (playerB's) -> 403"
+  },
+  {
+    "id": "REV-03",
+    "ok": true,
+    "label": "signed out GET of the attempt -> 401"
+  },
+  {
+    "id": "setup",
+    "ok": true,
+    "label": "demo admin signs in"
+  },
+  {
+    "id": "MAKE-06",
+    "ok": true,
+    "label": "Planets Warm-Up republished as revision 1004"
+  },
+  {
+    "id": "REV-01",
+    "ok": true,
+    "label": "attempt 7001 still shows revision 1001's question and 1/3"
+  },
+  {
+    "id": "MOD-01",
+    "ok": true,
+    "label": "created \"History\" and renamed it \"World History\": Geography, Science, Mathematics, World History"
+  },
+  {
+    "id": "MOD-02",
+    "ok": true,
+    "label": "Science retired; filtering by Science still returns: Planets Warm-Up"
+  },
+  {
+    "id": "MOD-02",
+    "ok": true,
+    "label": "a draft using retired Science cannot be published: 422 [{\"field\":\"categoryId\",\"message\":\"Category is retired\"}]"
+  },
+  {
+    "id": "PLAY-06",
+    "ok": true,
+    "label": "submit after removal -> 410 message, no attempt saved"
+  },
+  {
+    "id": "MOD-03",
+    "ok": true,
+    "label": "removed quiz absent from the catalog"
+  },
+  {
+    "id": "MOD-03",
+    "ok": true,
+    "label": "GET /api/quizzes/101 -> 404"
+  },
+  {
+    "id": "MOD-03",
+    "ok": true,
+    "label": "GET /api/quizzes/101/play -> 404"
+  },
+  {
+    "id": "MOD-04",
+    "ok": true,
+    "label": "playerA DELETE /api/admin/quizzes/102 -> 403"
+  },
+  {
+    "id": "MOD-04",
+    "ok": true,
+    "label": "playerA POST /api/admin/categories -> 403"
+  }
+]
