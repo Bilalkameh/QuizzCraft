@@ -1,0 +1,33 @@
+== e7bab20, original tests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.32 s -- in com.quizzcraft.attempt.AttemptHistoryIntegrationTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.439 s -- in com.quizzcraft.auth.AuthAccessIntegrationTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.225 s -- in com.quizzcraft.play.PlaySubmissionIntegrationTest
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+== de950e0, original tests
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.969 s -- in com.quizzcraft.attempt.AttemptHistoryIntegrationTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.368 s -- in com.quizzcraft.auth.AuthAccessIntegrationTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.658 s -- in com.quizzcraft.play.PlaySubmissionIntegrationTest
+[INFO] Tests run: 34, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+== de950e0, corrected tests
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.36 s -- in com.quizzcraft.attempt.AttemptHistoryIntegrationTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.771 s -- in com.quizzcraft.auth.AuthAccessIntegrationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.740 s -- in com.quizzcraft.catalog.CatalogFilterIntegrationTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.794 s -- in com.quizzcraft.play.PlaySubmissionIntegrationTest
+[INFO] Tests run: 44, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+== branch (e7bab20 with corrected tests)
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.45 s -- in com.quizzcraft.attempt.AttemptHistoryIntegrationTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.217 s -- in com.quizzcraft.auth.AuthAccessIntegrationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.077 s -- in com.quizzcraft.catalog.CatalogFilterIntegrationTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.813 s -- in com.quizzcraft.play.PlaySubmissionIntegrationTest
+[INFO] Tests run: 43, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+== QC-38 branch after pulling de950e0, corrected tests
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.44 s -- in com.quizzcraft.attempt.AttemptHistoryIntegrationTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.225 s -- in com.quizzcraft.auth.AuthAccessIntegrationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.403 s -- in com.quizzcraft.catalog.CatalogFilterIntegrationTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.420 s -- in com.quizzcraft.play.PlaySubmissionIntegrationTest
+[INFO] Tests run: 44, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
