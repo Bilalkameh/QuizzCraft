@@ -123,6 +123,14 @@ ON CONFLICT DO NOTHING;
 
 -- Move each identity past the highest id in use so generated ids never collide with seeded ones.
 SELECT setval(pg_get_serial_sequence('categories', 'id'), (SELECT MAX(id) FROM categories));
+
+-- Allocate IDs after the existing categories, including categories created by an admin.
+-- An existing name keeps its ID and status, even if it was retired.
+INSERT INTO categories (name)
+SELECT seed.name FROM (VALUES ('People'), ('Entertainment')) AS seed(name)
+WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = seed.name)
+ON CONFLICT (name) DO NOTHING;
+
 SELECT setval(pg_get_serial_sequence('users', 'id'), (SELECT MAX(id) FROM users));
 SELECT setval(pg_get_serial_sequence('quizzes', 'id'), (SELECT MAX(id) FROM quizzes));
 SELECT setval(pg_get_serial_sequence('quiz_revisions', 'id'), (SELECT MAX(id) FROM quiz_revisions));
