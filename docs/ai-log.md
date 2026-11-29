@@ -131,3 +131,11 @@ The original failing example at `4421457` now returns 201 and 1/3. The focused r
 - **Bug fixed** — The QC-33 walkthrough found that a reloaded result page reused the submission result from the browser's saved navigation state and showed it without a session. `AttemptResult.jsx` now uses that state only while signed in. Otherwise it loads from the server, which asks for sign-in. A walkthrough check covers it.
 - **Not covered** — The QC-33 check against the real API does not cover removal during play (`410`, D3), because no admin removal route exists yet (QC-35). The stand-in check still covers it.
 - **Review** — Rim's review of the fix, evidence and screenshots is pending. Commit, push, the pull request and the Jira updates wait for Rim's go-ahead.
+
+## 2026-11-29 · QC-35 · Admin removal and preserved attempts
+
+Hady asked Codex to implement and verify QC-35. The implementation sets the quiz status to REMOVED. This PostgreSQL update takes the quiz-row lock that the submission service already uses to serialize a save with removal. Published revisions, responses and scores stay available to the attempt owner.
+
+During code review, Codex found that the result screen could reuse graded answers from browser navigation history after an account switch. Result and history views now check the current session, and the result page loads feedback through the owner-checked API. The Retake action checks current public availability, including when opening a bookmarked result.
+
+The new lifecycle check failed with 404 on the starting commit, then passed with QC-35. All 32 database-backed tests passed. Chromium also verified cancel, confirm, filtered catalog visibility, denied actions, and the saved result after restarting Spring and PostgreSQL. The frontend passed lint and its production build. Human PR review is pending. [Commands, observations and screenshots](qc-35-evidence.md)

@@ -1,10 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { player } from '../api.js';
+import { useSession } from '../auth.js';
 import { SignInRequired } from '../maker/errors.jsx';
 import { formatDateTime } from './format.js';
 
 export default function MyHistory() {
+  const session = useSession();
+  if (!session) return <SignInRequired message="Sign in to see your history." hint="Your attempts are private to your account." />;
+  return <HistoryList key={session.user.id} />;
+}
+
+function HistoryList() {
   const [state, setState] = useState({ items: null, error: null });
 
   useEffect(() => {
@@ -16,10 +23,6 @@ export default function MyHistory() {
       });
     return () => request.abort();
   }, []);
-
-  if (state.error?.status === 401) {
-    return <SignInRequired message="Sign in to see your history." hint="Your attempts are private to your account." />;
-  }
 
   return (
     <section aria-labelledby="history-heading">
@@ -47,7 +50,7 @@ export default function MyHistory() {
               <tr key={attempt.attemptId}>
                 <td>
                   {attempt.title}
-                  {attempt.quizRemoved && <span className="tag">Removed</span>}
+                  {attempt.quizRemoved && <span className="tag">Quiz removed</span>}
                 </td>
                 <td>{attempt.score}/{attempt.maxScore}</td>
                 <td>{formatDateTime(attempt.submittedAt)}</td>

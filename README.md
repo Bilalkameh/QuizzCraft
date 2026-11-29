@@ -42,6 +42,8 @@ npm.cmd run dev
 
 React runs at <http://127.0.0.1:5173/> and the API at <http://127.0.0.1:8080/api/categories>.
 
+To remove a published quiz, sign in with the local demo admin account and open **Admin**. Select **Remove** next to the quiz title, then **Confirm removal**. Players who already submitted can reopen their original results under **My history**. [QC-35 verification](docs/qc-35-evidence.md)
+
 ## Account API and tests (QC-21)
 
 The backend supports registration, login, current-user lookup and logout under `/api/auth`, as described in the [request and response contract](api-contract.md#4-routes). The desktop screens at `/signin` and `/register` use it (QC-24, [verification](docs/qc-24-evidence.md)). Protected screens redirect signed-out visitors to sign-in and return them afterwards. A registered account can both create and play quizzes. The server assigns every new account the `USER` role.

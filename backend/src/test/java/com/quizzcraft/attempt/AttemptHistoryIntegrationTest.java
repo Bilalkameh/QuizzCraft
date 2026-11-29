@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.quizzcraft.QuizzCraftApplication;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -23,12 +24,13 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * QC-31 · private attempt history against a real PostgreSQL schema (REV-01…04, ACC-03). Attempts are created
- * through the real QC-29 submission route, then read back through the history routes.
+ * through QC-29. The QC-35 lifecycle case republishes and removes through the API, then restarts the server.
  */
 @EnabledIfEnvironmentVariable(named = "QUIZZCRAFT_TEST_DB_URL", matches = ".+")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -52,6 +54,7 @@ class AttemptHistoryIntegrationTest {
     private ServletWebServerApplicationContext app;
     private Player playerA;
     private Player playerB;
+    private Player admin;
 
     @BeforeAll
     void startInNewPostgresSchema() {
@@ -62,6 +65,10 @@ class AttemptHistoryIntegrationTest {
         startApp();
         playerA = register("player-a@example.test", "Player A");
         playerB = register("player-b@example.test", "Player B");
+        admin = new Player("admin@quizzcraft.local", UUID.randomUUID().toString());
+        // Use the seeded admin role with a fresh password in this isolated schema.
+        db().update("UPDATE users SET password_hash = ? WHERE email = ?",
+                app.getBean(PasswordEncoder.class).encode(admin.password()), admin.email());
     }
 
     @AfterAll
@@ -143,36 +150,73 @@ class AttemptHistoryIntegrationTest {
     }
 
     @Test
+    void onlyAnAdminCanRemoveAPublishedQuiz() {
+        String path = "/api/admin/quizzes/";
+        request(HttpMethod.DELETE, path + "102", null, null, 401);
+        request(HttpMethod.DELETE, path + "102", null, signIn(playerA), 403);
+        get("/api/quizzes/102", null, 200);
+
+        String adminToken = signIn(admin);
+        request(HttpMethod.DELETE, path + "104", null, adminToken, 404); // A private draft
+        request(HttpMethod.DELETE, path + "999999", null, adminToken, 404);
+    }
+
+    @Test
     void attemptKeepsItsOriginalRevisionAfterRepublicationRemovalAndRestart() {
         String token = signIn(playerA);
-        long attempt = submit(WORKED_EXAMPLE, token, 201).required("attemptId").asLong();
-        JsonNode original = get("/api/attempts/" + attempt, token, 200);
+        String makerToken = signIn(playerB);
+        String adminToken = signIn(admin);
+        String filtered = "/api/quizzes?categoryId=2&difficulty=EASY&format=TRUE_FALSE";
+        String removal = "/api/admin/quizzes/101";
+        JsonNode play = get("/api/quizzes/101/play", token, 200);
+        assertThat(play.required("revisionId").asLong()).isEqualTo(1001);
+        JsonNode original = submit(WORKED_EXAMPLE, token, 201);
+        long attempt = original.required("attemptId").asLong();
+        assertThat(original.required("score").asInt()).isEqualTo(1);
+        assertThat(original.required("maxScore").asInt()).isEqualTo(3);
 
-        // Stand in for QC-27 (publish) and QC-35 (remove): add revision 2 with a changed question as new rows,
-        // point the quiz at it, then remove the quiz.
-        JdbcTemplate db = db();
-        long revision2 = db.queryForObject("""
-                INSERT INTO quiz_revisions (quiz_id, number, state, title, category_id, difficulty, published_at)
-                VALUES (101, 2, 'PUBLISHED', 'Planets Warm-Up, revised', 2, 'EASY', NOW()) RETURNING id
-                """, Long.class);
-        long question = db.queryForObject("""
-                INSERT INTO questions (revision_id, position, type, text)
-                VALUES (?, 1, 'TRUE_FALSE', 'Venus is closest to the Sun.') RETURNING id
-                """, Long.class, revision2);
-        db.update("INSERT INTO choices (question_id, position, text, is_correct) VALUES (?, 1, 'True', false), (?, 2, 'False', true)",
-                question, question);
-        db.update("UPDATE quizzes SET latest_published_revision_id = ?, status = 'REMOVED' WHERE id = 101", revision2);
+        // Player B owns the quiz, A owns the attempt, and the admin owns neither.
+        db().update("UPDATE quizzes SET owner_id = (SELECT id FROM users WHERE email = ?) WHERE id = 101",
+                playerB.email());
         try {
+            var draft = (ObjectNode) get("/api/my/quizzes/101/draft", makerToken, 200);
+            draft.put("title", "Planets Warm-Up, revised");
+            ((ObjectNode) draft.required("questions").get(0)).put("text", "Which planet is nearest the Sun?");
+            request(HttpMethod.PUT, "/api/my/quizzes/101/draft", draft, makerToken, 200);
+            long revision2 = request(HttpMethod.POST, "/api/my/quizzes/101/publish", null, makerToken, 201)
+                    .required("revisionId").asLong();
+            assertThat(revision2).isNotEqualTo(1001);
+            assertThat(get("/api/quizzes/101", null, 200).required("revisionId").asLong()).isEqualTo(revision2);
+            assertThat(get(filtered, null, 200).required("items").findValuesAsText("quizId")).contains("101");
+            List<Long> saved = attemptIds(get("/api/me/attempts", token, 200));
+
+            request(HttpMethod.DELETE, removal, null, makerToken, 403);
+            assertThat(request(HttpMethod.DELETE, removal, null, adminToken, 204)).isNull();
+            request(HttpMethod.DELETE, removal, null, adminToken, 204);
+            assertThat(get("/api/quizzes", null, 200).required("items").findValuesAsText("quizId"))
+                    .contains("102", "103").doesNotContain("101");
+            assertThat(get(filtered, null, 200).required("items").isEmpty()).isTrue();
+            get("/api/quizzes/101", null, 404);
+            get("/api/quizzes/101/play", token, 404);
+            assertThat(submit(WORKED_EXAMPLE, token, 410).required("error").asText()).isEqualTo("QUIZ_REMOVED");
+            assertThat(attemptIds(get("/api/me/attempts", token, 200))).isEqualTo(saved);
+
             restartApp();
-            String afterRestart = signIn(playerA); // The signing key is regenerated on restart.
-            assertThat(get("/api/attempts/" + attempt, afterRestart, 200))
-                    .as("the reopened attempt is identical to the original result").isEqualTo(original);
-            JsonNode item = historyItem(get("/api/me/attempts", afterRestart, 200), attempt);
+            String owner = signIn(playerA);
+            get("/api/quizzes/101", null, 404);
+            get("/api/quizzes/101/play", owner, 404);
+            assertThat(get("/api/attempts/" + attempt, owner, 200))
+                    .as("original questions, choices, responses, feedback, score, and time").isEqualTo(original);
+            JsonNode item = historyItem(get("/api/me/attempts", owner, 200), attempt);
             assertThat(item.required("title").asText()).isEqualTo("Planets Warm-Up");
             assertThat(item.required("revisionId").asLong()).isEqualTo(1001);
             assertThat(item.required("quizRemoved").booleanValue()).isTrue();
+
+            String other = signIn(playerB);
+            assertThat(get("/api/attempts/" + attempt, other, 403).has("questions")).isFalse();
+            assertThat(attemptIds(get("/api/me/attempts", other, 200))).doesNotContain(attempt);
         } finally {
-            db().update("UPDATE quizzes SET latest_published_revision_id = 1001, status = 'ACTIVE' WHERE id = 101");
+            db().update("UPDATE quizzes SET owner_id = 1, latest_published_revision_id = 1001, status = 'ACTIVE' WHERE id = 101");
         }
     }
 
