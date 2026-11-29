@@ -111,8 +111,14 @@ class PlaySubmissionIntegrationTest {
                 .containsExactly("MULTIPLE_CHOICE", "TRUE_FALSE", "MULTIPLE_CHOICE");
         assertThat(play.at("/questions/0/choices").findValuesAsText("text"))
                 .containsExactly("Venus", "Mercury", "Mars");
-        for (String field : new String[]{"isCorrect", "is_correct", "correctChoiceId", "correct", "points", "score", "feedback"}) {
-            assertThat(play.findValues(field)).as("pre-submission field %s", field).isEmpty();
+        // QC-38: allow only the contract §5.2 fields, so an answer key fails this test under any name.
+        assertFields(play, "quizId", "revisionId", "title", "questions");
+        for (JsonNode question : play.required("questions")) {
+            assertFields(question, "questionId", "position", "type", "text", "choices");
+            assertThat(question.required("choices").size()).isGreaterThanOrEqualTo(2);
+            for (JsonNode choice : question.required("choices")) {
+                assertFields(choice, "choiceId", "text");
+            }
         }
     }
 
@@ -376,6 +382,10 @@ class PlaySubmissionIntegrationTest {
                             WHERE datname = current_database() AND ? = ANY(pg_blocking_pids(pid))
                         )
                         """, Boolean.class, blockerPid)));
+    }
+
+    private static void assertFields(JsonNode node, String... expected) {
+        assertThat(node.fieldNames()).toIterable().containsExactlyInAnyOrder(expected);
     }
 
     private static void feedback(JsonNode question, int id, Integer chosen, int correct, int points) {

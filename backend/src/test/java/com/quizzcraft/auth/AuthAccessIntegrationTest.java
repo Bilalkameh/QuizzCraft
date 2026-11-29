@@ -408,8 +408,19 @@ class AuthAccessIntegrationTest {
         request("PUT", draft, body, owner).expect(200);
         assertThat(request("POST", publish, null, owner).expect(422).findValuesAsText("field"))
                 .containsExactly("questions[1].choices");
+        // QC-38: two correct choices are as invalid as none, for both question types (MAKE-03).
+        var secondChoice = (ObjectNode) body.at("/questions/0/choices/1");
         var falseChoice = (ObjectNode) body.at("/questions/1/choices/0");
-        falseChoice.put("isCorrect", true);
+        var trueChoice = (ObjectNode) body.at("/questions/1/choices/1");
+        for (var choice : List.of(secondChoice, falseChoice, trueChoice)) {
+            choice.put("isCorrect", true);
+        }
+        request("PUT", draft, body, owner).expect(200);
+        assertThat(request("POST", publish, null, owner).expect(422).findValuesAsText("field"))
+                .containsExactly("questions[0].choices", "questions[1].choices");
+        request("GET", detail, null, null).expect(404);
+        secondChoice.put("isCorrect", false);
+        trueChoice.put("isCorrect", false);
         JsonNode saved = request("PUT", draft, body, owner).expect(200);
         assertThat(saved.at("/questions/1/choices").findValuesAsText("text")).containsExactly("True", "False");
         assertThat(saved.at("/questions/1/choices/1/isCorrect").asBoolean()).isTrue();

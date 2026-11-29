@@ -153,6 +153,14 @@ Hady asked Codex to fetch the updated master and redo the integration for his op
 
 All 34 PostgreSQL-backed tests passed. Chromium verified both admin workflows, including removal from a retired category and private history after an application and database restart. ESLint and the production build passed. [Combined verification](qc-35-evidence.md#integration-with-qc-34-on-29-november)
 
+## 2026-11-29 · QC-38 · ENG-TEST-AUDIT, ENG-DEFECT and PLAY-01
+
+- **Tool and request** — Claude Code (Claude Opus 5.5). Ghadi asked to start QC-38 before QC-40.
+- **Inputs** — The live [QC-38 issue](https://net-team-s2bxx850.atlassian.net/browse/QC-38) (read only), requirements §4.1–4.6 and §6.4, contract §5.1–5.2, and the backend tests and code at `e7bab20`. QC-35 was merged during the work, so the results were repeated on `de950e0`.
+- **Human decisions** — Claude stopped with a draft classification before editing tests. Ghadi chose three of the four proposed corrections (hidden answer key, two correct choices, catalog filters), left the sign-out check unchanged, and chose to edit the weak tests in place with one new catalog class. Ghadi owns the commit, push and Jira updates.
+- **Correction** — Claude first told Ghadi that the maker and admin category code had no test classes. Reading the files showed that their tests are in `AuthAccessIntegrationTest`.
+- **Checks** — Green baselines: 33 tests on `e7bab20` and 34 on `de950e0`. A point for a blank answer failed 7 and 8 tests. Of 11 planted defects on `de950e0`, the original tests caught 8 and the corrected tests 11. With correct scoring, the corrected suite passed 44 of 44 on the branch after Ghadi pulled `de950e0`. Defects were planted only in exported copies, and production code is unchanged. See the [evidence](qc-38-evidence.md).
+- **Review** — Ghadi's review of the classification is pending. Claude wrote some of the audited tests, so that review matters.
 ## 2026-11-29 · QC-36 · Publication pointer and two refactorings
 
 - **Request and inputs** — Bilal asked Codex to implement ENG-REVIEW and ENG-REFACTOR for QC-36. Read the live Jira ticket, working agreements, README, requirements, QC-26 review, Hady's decision, and PR #22's file list and SQL diff. Fast-forwarded master and branched locally at `de950e0ac2790b48cb7ea7297c38e5ec5a6b6df7`. [Hady's review decision](https://github.com/Bilalkameh/QuizzCraft/pull/11#issuecomment-7244504549)
