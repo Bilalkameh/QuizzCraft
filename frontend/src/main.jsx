@@ -2,6 +2,8 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router';
 import AccountMenu from './account/AccountMenu.jsx';
+import AdminCategories from './admin/AdminCategories.jsx';
+import { useSession } from './auth.js';
 import Register from './account/Register.jsx';
 import SignIn from './account/SignIn.jsx';
 import Catalog from './catalog/Catalog.jsx';
@@ -25,15 +27,23 @@ function NotFound() {
   return <p role="alert">This page does not exist.</p>;
 }
 
+function MainNavigation() {
+  const session = useSession();
+  return (
+    <nav aria-label="Main">
+      <NavLink to="/" end>Catalog</NavLink>
+      <NavLink to="/my/quizzes">My quizzes</NavLink>
+      <NavLink to="/me/attempts">My history</NavLink>
+      {session?.user.role === 'ADMIN' && <NavLink to="/admin/categories">Admin</NavLink>}
+    </nav>
+  );
+}
+
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
     <header className="top-bar">
       <span className="brand">QuizzCraft</span>
-      <nav aria-label="Main">
-        <NavLink to="/" end>Catalog</NavLink>
-        <NavLink to="/my/quizzes">My quizzes</NavLink>
-        <NavLink to="/me/attempts">My history</NavLink>
-      </nav>
+      <MainNavigation />
       <AccountMenu />
     </header>
     <main>
@@ -46,6 +56,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/quizzes/:quizId/play" element={<PlayQuiz />} />
         <Route path="/attempts/:attemptId" element={<AttemptResult />} />
         <Route path="/me/attempts" element={<MyHistory />} />
+        <Route path="/admin/categories" element={<AdminCategories />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </main>

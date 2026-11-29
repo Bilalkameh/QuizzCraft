@@ -131,3 +131,10 @@ The original failing example at `4421457` now returns 201 and 1/3. The focused r
 - **Bug fixed** — The QC-33 walkthrough found that a reloaded result page reused the submission result from the browser's saved navigation state and showed it without a session. `AttemptResult.jsx` now uses that state only while signed in. Otherwise it loads from the server, which asks for sign-in. A walkthrough check covers it.
 - **Not covered** — The QC-33 check against the real API does not cover removal during play (`410`, D3), because no admin removal route exists yet (QC-35). The stand-in check still covers it.
 - **Review** — Rim's review of the fix, evidence and screenshots is pending. Commit, push, the pull request and the Jira updates wait for Rim's go-ahead.
+
+## 2026-11-29 · QC-34 · Category administration
+
+- **Request and inputs** — Bilal asked Codex to implement Sprint 3 category administration locally. Read live QC-34, AGENTS.md, README.md, MOD-01/MOD-02/MOD-04, UAT-5 category steps, and the QC-18 admin routes and D5. Started from a clean checkout and fast-forwarded master before branching at `feb645a7f2c806e45e9bcdaf69c2b5585d1ba170`.
+- **Implementation decisions** — Reused the ADMIN guard and the maker's category-status checks. PostgreSQL enforces global name uniqueness, including names held by retired rows. Rename and retirement update the existing row, and the maker picker disables an existing retired selection while excluding it for new assignments. Quiz removal belongs to QC-35.
+- **Checks** — `mvn -B verify` with `QUIZZCRAFT_TEST_DB_URL` ran 33 PostgreSQL integration tests with zero failures, errors, or skips. `npm.cmd run lint` and `npm.cmd run build` passed. Edge verified the admin and regular-user flows with the real API. [Commands, results, and screenshots](qc-34-evidence.md)
+- **Human review** — Bilal requested local changes for review and retained responsibility for commit, push, merge, and Jira updates. Review is pending.

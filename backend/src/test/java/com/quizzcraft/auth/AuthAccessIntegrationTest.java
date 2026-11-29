@@ -182,6 +182,106 @@ class AuthAccessIntegrationTest {
     }
 
     @Test
+    void adminCategoryValidationAndAuthorization() throws Exception {
+        String admin = adminToken();
+        String user = makerToken(email());
+        String categories = "/api/admin/categories";
+        String name = "QC-34 Validation";
+        var body = Map.of("name", name);
+        long id = request("POST", categories, body, admin).expect(201).required("id").asLong();
+        String category = categories + "/" + id;
+
+        for (String token : new String[]{user, null}) {
+            int status = token == null ? 401 : 403;
+            String error = token == null ? "UNAUTHORIZED" : "FORBIDDEN";
+            assertThat(request("POST", categories, body, token).expect(status).path("error").asText()).isEqualTo(error);
+            assertThat(request("PATCH", category, body, token).expect(status).path("error").asText()).isEqualTo(error);
+            assertThat(request("POST", category + "/retire", null, token).expect(status).path("error").asText())
+                    .isEqualTo(error);
+        }
+
+        assertThat(request("POST", categories, Map.of("name", " \t "), admin).expect(422)
+                .findValuesAsText("field")).containsExactly("name");
+        request("PATCH", category, Map.of("name", ""), admin).expect(422);
+        request("POST", categories, Map.of("name", "a".repeat(256)), admin).expect(422);
+        assertThat(request("POST", categories, Map.of("name", " " + name + " "), admin).expect(409)
+                .path("error").asText()).isEqualTo("CATEGORY_NAME_CONFLICT");
+        request("PATCH", category, Map.of("name", "Geography"), admin).expect(409);
+        request("PATCH", categories + "/" + Long.MAX_VALUE, body, admin).expect(404);
+        request("POST", categories + "/" + Long.MAX_VALUE + "/retire", null, admin).expect(404);
+
+        request("POST", category + "/retire", null, admin).expect(200);
+        request("POST", categories, body, admin).expect(409);
+        request("PATCH", categories + "/1", body, admin).expect(409);
+    }
+
+    @Test
+    void retiredCategoryStaysWithItsPublicationAndBlocksMakerWrites() throws Exception {
+        String admin = adminToken();
+        String maker = makerToken(email());
+        String categories = "/api/admin/categories";
+        JsonNode created = request("POST", categories, Map.of("name", "  QC-34 History  "), admin).expect(201);
+        long id = created.required("id").asLong();
+        assertThat(created.required("name").asText()).isEqualTo("QC-34 History");
+        assertThat(created.required("status").asText()).isEqualTo("ACTIVE");
+
+        String quizzes = "/api/my/quizzes";
+        long quizId = request("POST", quizzes, Map.of(), maker).expect(201).required("quizId").asLong();
+        String draft = quizzes + "/" + quizId + "/draft";
+        String publish = quizzes + "/" + quizId + "/publish";
+        var input = (ObjectNode) json.readTree("""
+                {"title":"QC-34 existing quiz","difficulty":"EASY","questions":[
+                  {"type":"TRUE_FALSE","text":"History studies the past.","choices":[
+                    {"text":"True","isCorrect":true},{"text":"False","isCorrect":false}]}]}
+                """);
+        input.put("categoryId", id);
+        request("PUT", draft, input, maker).expect(200);
+        long revisionId = request("POST", publish, null, maker).expect(201).required("revisionId").asLong();
+        // Materialize the next draft while the category is still active.
+        request("PUT", draft, input, maker).expect(200);
+
+        String category = categories + "/" + id;
+        JsonNode renamed = request("PATCH", category, Map.of("name", "  QC-34 World History  "), admin).expect(200);
+        assertThat(renamed.required("id").asLong()).isEqualTo(id);
+        assertThat(renamed.required("name").asText()).isEqualTo("QC-34 World History");
+        String detail = "/api/quizzes/" + quizId;
+        assertThat(request("GET", detail, null, null).expect(200).required("category")).isEqualTo(renamed);
+
+        JsonNode retired = request("POST", category + "/retire", null, admin).expect(200);
+        assertThat(retired.required("id").asLong()).isEqualTo(id);
+        assertThat(retired.required("name")).isEqualTo(renamed.required("name"));
+        assertThat(retired.required("status").asText()).isEqualTo("RETIRED");
+        assertThat(request("POST", category + "/retire", null, admin).expect(200)).isEqualTo(retired);
+        assertThat(request("GET", "/api/categories", null, null).expect(200)).contains(retired);
+
+        JsonNode publication = request("GET", detail, null, null).expect(200);
+        assertThat(publication.required("category")).isEqualTo(retired);
+        assertThat(publication.required("revisionId").asLong()).isEqualTo(revisionId);
+        assertThat(request("GET", "/api/quizzes?categoryId=" + id, null, null).expect(200).required("items"))
+                .containsExactly(publication);
+        JsonNode play = request("GET", detail + "/play", null, maker).expect(200);
+        assertThat(play.required("revisionId").asLong()).isEqualTo(revisionId);
+        request("POST", "/api/revisions/" + revisionId + "/attempts", Map.of("answers", List.of()), maker).expect(201);
+
+        long newQuiz = request("POST", quizzes, Map.of(), maker).expect(201).required("quizId").asLong();
+        JsonNode saveError = request("PUT", quizzes + "/" + newQuiz + "/draft", input, maker).expect(422);
+        JsonNode publishError = request("POST", publish, null, maker).expect(422);
+        for (JsonNode error : List.of(saveError, publishError)) {
+            assertThat(error.findValuesAsText("field")).containsExactly("categoryId");
+            assertThat(error.required("fieldErrors").get(0).required("message").asText()).isEqualTo("Category is retired");
+        }
+        assertThat(request("GET", detail, null, null).expect(200)).isEqualTo(publication);
+    }
+
+    private String adminToken() {
+        Instant now = Instant.now();
+        JwtClaimsSet claims = JwtClaimsSet.builder().issuer("quizzcraft").subject("1")
+                .claim("role", "ADMIN").issuedAt(now).expiresAt(now.plusSeconds(60)).build();
+        var header = JwsHeader.with(MacAlgorithm.HS256).build();
+        return app.getBean(JwtEncoder.class).encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+    }
+
+    @Test
     void invalidExpiredAndDamagedTokensCannotOpenPrivateRoutes() throws Exception {
         String email = email();
         JsonNode user = register(email).expect(201);
