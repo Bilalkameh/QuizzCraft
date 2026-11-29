@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <!-- Original artwork for QuizzCraft (category background: Entertainment). A cartoon desert stage. -->
+  <defs>
+    <linearGradient id="sunset" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb36b"/>
+      <stop offset="0.6" stop-color="#ffd8a0"/>
+      <stop offset="1" stop-color="#ffe9c4"/>
+    </linearGradient>
+    <linearGradient id="curtain" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b2273a"/>
+      <stop offset="0.5" stop-color="#d84556"/>
+      <stop offset="1" stop-color="#b2273a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sunset)"/>
+  <circle cx="800" cy="520" r="210" fill="#fff1c8" opacity="0.8"/>
+  <path d="M260 700 L300 470 L520 470 L560 700 Z" fill="#d9774a"/>
+  <path d="M290 470 L530 470 L520 500 L300 500 Z" fill="#c4643b"/>
+  <path d="M1040 700 L1080 400 L1380 400 L1420 700 Z" fill="#e08954"/>
+  <path d="M1070 400 L1390 400 L1380 432 L1080 432 Z" fill="#c86f42"/>
+  <path d="M0 700 C 300 660, 600 740, 900 700 S 1400 660, 1600 700 L1600 900 L0 900 Z" fill="#f2c27f"/>
+  <g fill="#5f9e5a">
+    <rect x="760" y="560" width="44" height="190" rx="22"/>
+    <path d="M760 640 L716 640 Q 700 640 700 624 L700 580 Q 700 566 714 566 Q 728 566 728 580 L728 612 L760 612 Z"/>
+    <path d="M804 610 L846 610 L846 560 Q 846 546 860 546 Q 874 546 874 560 L874 622 Q 874 638 858 638 L804 638 Z"/>
+  </g>
+  <g fill="#ffffff" opacity="0.9">
+    <path d="M200 160 l10 26 28 2 -22 18 8 27 -24 -15 -24 15 8 -27 -22 -18 28 -2 Z"/>
+    <path d="M1420 150 l8 20 22 2 -17 14 6 21 -19 -12 -19 12 6 -21 -17 -14 22 -2 Z"/>
+    <path d="M1180 250 l6 15 16 1 -12 10 4 15 -14 -9 -14 9 4 -15 -12 -10 16 -1 Z"/>
+  </g>
+  <g transform="translate(250 790) rotate(-8)">
+    <rect x="-110" y="-40" width="220" height="80" rx="6" fill="#2f2f38"/>
+    <g fill="#f5f0e6">
+      <rect x="-100" y="-34" width="16" height="12"/><rect x="-70" y="-34" width="16" height="12"/><rect x="-40" y="-34" width="16" height="12"/>
+      <rect x="-10" y="-34" width="16" height="12"/><rect x="20" y="-34" width="16" height="12"/><rect x="50" y="-34" width="16" height="12"/>
+      <rect x="80" y="-34" width="16" height="12"/>
+      <rect x="-100" y="22" width="16" height="12"/><rect x="-70" y="22" width="16" height="12"/><rect x="-40" y="22" width="16" height="12"/>
+      <rect x="-10" y="22" width="16" height="12"/><rect x="20" y="22" width="16" height="12"/><rect x="50" y="22" width="16" height="12"/>
+      <rect x="80" y="22" width="16" height="12"/>
+    </g>
+  </g>
+  <g transform="translate(1380 800) rotate(6)">
+    <rect x="-80" y="-30" width="160" height="90" fill="#2f2f38"/>
+    <path d="M-80 -30 L80 -30 L72 -70 L-88 -70 Z" fill="#2f2f38"/>
+    <g fill="#f5f0e6"><path d="M-70 -66 L-40 -66 L-52 -34 L-82 -34 Z"/><path d="M-10 -66 L20 -66 L8 -34 L-22 -34 Z"/><path d="M50 -66 L74 -66 L68 -34 L38 -34 Z"/></g>
+  </g>
+  <path d="M0 0 L240 0 C 200 260, 170 520, 120 900 L0 900 Z" fill="url(#curtain)"/>
+  <path d="M1600 0 L1360 0 C 1400 260, 1430 520, 1480 900 L1600 900 Z" fill="url(#curtain)"/>
+  <rect width="1600" height="60" fill="#9c1f30"/>
+</svg>

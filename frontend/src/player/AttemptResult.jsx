@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { api, player } from '../api.js';
 import { useSession } from '../auth.js';
+import CategoryBackdrop from '../backgrounds/CategoryBackdrop.jsx';
 import { SignInRequired } from '../maker/errors.jsx';
 import { formatDateTime } from './format.js';
 
@@ -62,6 +63,7 @@ function SavedResult({ attemptId }) {
 
   return (
     <section className="result" aria-labelledby="result-title">
+      <CategoryBackdrop quizId={result.quizId} />
       <div className="page-heading">
         <h1 id="result-title">{result.title}</h1>
         <p className="score" aria-label={`Score ${result.score} out of ${result.maxScore}`}>

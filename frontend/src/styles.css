@@ -728,3 +728,29 @@ button.secondary:disabled {
   border-color: #9c2018;
   background: #9c2018;
 }
+
+/* Category backgrounds: one original picture per category behind the player and result screens. */
+.category-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.category-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(245, 246, 248, 0.25);
+}
+
+.has-category-backdrop .player,
+.has-category-backdrop .result {
+  margin-top: 0.5rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 8px 30px rgba(29, 35, 48, 0.18);
+}

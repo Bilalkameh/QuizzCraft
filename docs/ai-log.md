@@ -167,3 +167,12 @@ All 34 PostgreSQL-backed tests passed. Chromium verified both admin workflows, i
 - **Implementation** — Used a composite PostgreSQL foreign key to enforce same-quiz published pointers in both directions. Retained the catalog guards and the maker transaction and lock. Moved the category response to a top-level record and extracted ordered question loading from maker metadata loading.
 - **Verification** — `mvn -B verify` with `QUIZZCRAFT_TEST_DB_URL` ran 35 PostgreSQL integration tests with zero failures, errors, or skips. The concurrent publish test demonstrated overlapping requests at the database lock. Separate SQL checks covered a populated legacy upgrade and PR #22's draft-first seed with the new pointer constraint. [Commands, results and refactoring diffs](qc-36-evidence.md)
 - **Human review** — Hady approved the design direction. Peer review of the implementation is pending. Bilal retained commit, push, merge and Jira updates.
+
+## 2026-11-29 · No ticket yet · category background pictures
+
+- **Tool and request** — Claude Code (Claude Opus 5.5). Rim asked for background pictures on two local quizzes, then changed the request to one picture per category, shown behind any quiz in that category.
+- **Inputs** — `master` at `de950e0` (including QC-34 and QC-35). The public quiz detail route (`GET /api/quizzes/{id}`) already returns the category, so no backend change was needed. Branch `category-backgrounds`.
+- **Human decisions** — Rim chose original drawings over third-party or public-domain images, and a team feature over a local-only change. Rim stopped the first ticket draft, which described per-quiz pictures, to change the scope. A second ticket attempt was blocked by Claude Code's permission check, so this work has no Jira ticket yet. Commits carry no Claude attribution, at Rim's request.
+- **Implementation** — Five original SVGs, one per category. `CategoryBackdrop.jsx` matches the category name and renders the picture full-page into `<body>`. `PlayQuiz` and `AttemptResult` use it, and the quiz shows on a translucent card. See [category-backgrounds.md](category-backgrounds.md).
+- **Checks** — `npm.cmd run lint` and `npm.cmd run build` passed. A headless Edge run showed the picture for all five categories and on a result page. The first layout placed the picture inside the panel, and it was fixed by rendering into `<body>`.
+- **Review** — Rim's review is pending. A Jira ticket is needed before merging.
