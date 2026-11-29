@@ -38,6 +38,16 @@ body {
   text-decoration: underline;
 }
 
+.admin-sections {
+  display: flex;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.admin-sections a[aria-current='page'] {
+  font-weight: 700;
+}
+
 main {
   max-width: 1280px;
   margin: 0 auto;
@@ -688,4 +698,33 @@ button.secondary:disabled {
 
 .auth-switch {
   margin-top: 1rem;
+}
+
+.removal-dialog {
+  max-width: min(26rem, 80vw);
+  padding: 1.25rem;
+  border: 1px solid #d9dde3;
+  border-radius: 8px;
+  color: inherit;
+}
+
+.removal-dialog::backdrop {
+  background: rgb(29 35 48 / 55%);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.remove-outline {
+  border-color: #b42318;
+  background: white;
+  color: #9c2018;
+}
+
+.remove-action {
+  border-color: #9c2018;
+  background: #9c2018;
 }

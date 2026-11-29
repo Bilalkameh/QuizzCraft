@@ -77,7 +77,7 @@ Error body (all 4xx):
 | `POST /api/my/quizzes/{quizId}/publish` | owner | Validate draft → new immutable revision · 422 on errors |
 | `POST /api/admin/categories` · `PATCH /api/admin/categories/{id}` | admin | Create / rename |
 | `POST /api/admin/categories/{id}/retire` | admin | Retire (idempotent) |
-| `DELETE /api/admin/quizzes/{quizId}` | admin | Soft remove → 204 |
+| `DELETE /api/admin/quizzes/{quizId}` | admin | Mark a published quiz `REMOVED` → 204, including on retry. Unknown and never-published quizzes return 404. |
 
 ### Catalog filter semantics
 - Filters combine with AND, and every filter is optional.

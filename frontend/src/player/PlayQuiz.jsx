@@ -84,7 +84,7 @@ export default function PlayQuiz() {
     const body = questions.map((q) => ({ questionId: q.questionId, choiceId: answers[q.questionId] ?? null }));
     try {
       const result = await player.submit(quiz.revisionId, body);
-      navigate(`/attempts/${result.attemptId}`, { state: { result } });
+      navigate(`/attempts/${result.attemptId}`);
     } catch (error) {
       setSubmitError(error);
       setSubmitting(false);

@@ -277,7 +277,9 @@ Fill one row per requirement as evidence comes in. Example chain: `PLAY-01 → Q
 |---|---|---|---|---|---|
 | CAT-02 | QC-22, QC-23 | | UAT-1 step 3 | | |
 | PLAY-01 | QC-29 | | | | |
-| REV-04 | QC-31, QC-35 | | UAT-5 step 6 | | |
+| MOD-03 / MOD-04 | QC-35 | [Verification](qc-35-evidence.md) | onlyAnAdminCanRemoveAPublishedQuiz and UAT-5 | Admin confirmed removal (204). The public detail and play routes returned 404. A regular user's removal returned 403. | 2026-11-29 |
+| PLAY-06 | QC-29, QC-35 | [Verification](qc-35-evidence.md) | UAT-5, submit an open play screen | Submission returned 410 and the player's attempt list stayed empty. | 2026-11-29 |
+| REV-04 | QC-31, QC-35 | [Verification](qc-35-evidence.md) | attemptKeepsItsOriginalRevisionAfterRepublicationRemovalAndRestart and UAT-5 | The owner reopened identical feedback after restart. A second player received 403. | 2026-11-29 |
 | … | | | | | |
 
 ## 7. Assumptions and open decisions

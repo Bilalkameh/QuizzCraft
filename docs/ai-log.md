@@ -138,3 +138,17 @@ The original failing example at `4421457` now returns 201 and 1/3. The focused r
 - **Implementation decisions** — Reused the ADMIN guard and the maker's category-status checks. PostgreSQL enforces global name uniqueness, including names held by retired rows. Rename and retirement update the existing row, and the maker picker disables an existing retired selection while excluding it for new assignments. Quiz removal belongs to QC-35.
 - **Checks** — `mvn -B verify` with `QUIZZCRAFT_TEST_DB_URL` ran 33 PostgreSQL integration tests with zero failures, errors, or skips. `npm.cmd run lint` and `npm.cmd run build` passed. Edge verified the admin and regular-user flows with the real API. [Commands, results, and screenshots](qc-34-evidence.md)
 - **Human review** — Bilal requested local changes for review and retained responsibility for commit, push, merge, and Jira updates. Review is pending.
+
+## 2026-11-29 · QC-35 · Admin removal and preserved attempts
+
+Hady asked Codex to implement and verify QC-35. The implementation sets the quiz status to REMOVED. This PostgreSQL update takes the quiz-row lock that the submission service already uses to serialize a save with removal. Published revisions, responses and scores stay available to the attempt owner.
+
+During code review, Codex found that the result screen could reuse graded answers from browser navigation history after an account switch. Result and history views now check the current session, and the result page loads feedback through the owner-checked API. The Retake action checks current public availability, including when opening a bookmarked result.
+
+The new lifecycle check failed with 404 on the starting commit, then passed with QC-35. All 32 database-backed tests passed. Chromium also verified cancel, confirm, filtered catalog visibility, denied actions, and the saved result after restarting Spring and PostgreSQL. The frontend passed lint and its production build. Human PR review is pending. [Commands, observations and screenshots](qc-35-evidence.md)
+
+### QC-35 integration after QC-34
+
+Hady asked Codex to fetch the updated master and redo the integration for his open PR. Master at `e7bab20` and the QC-35 branch at `dff51e4` both added an **Admin** link. Codex resolved the navigation conflict with one admin entry and separate Categories and Quizzes sections, and preserved both teams' AI-log entries.
+
+All 34 PostgreSQL-backed tests passed. Chromium verified both admin workflows, including removal from a retired category and private history after an application and database restart. ESLint and the production build passed. [Combined verification](qc-35-evidence.md#integration-with-qc-34-on-29-november)
