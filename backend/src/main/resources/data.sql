@@ -27,18 +27,18 @@ INSERT INTO quizzes (id, owner_id, status) VALUES
     (104, 1, 'ACTIVE')
 ON CONFLICT DO NOTHING;
 
+-- QC-37: published content is immutable in PostgreSQL (schema.sql triggers), so a seeded quiz is built the
+-- way the maker publishes one. Insert the revision as a DRAFT, add its questions and choices while it is
+-- still a draft, then publish it. On restart the revisions are already PUBLISHED, so the question and choice
+-- inserts below select no rows and the guard is never reached.
 INSERT INTO quiz_revisions (id, quiz_id, number, state, title, description, category_id, difficulty, published_at) VALUES
-    (1001, 101, 1, 'PUBLISHED', 'Planets Warm-Up', 'Three quick questions about our solar system.', 2, 'EASY', '2026-11-27 09:00:00+02'),
-    (902, 102, 1, 'PUBLISHED', 'Rivers and Mountains', 'Three true-or-false statements about famous rivers and peaks.', 1, 'MEDIUM', '2026-11-27 09:05:00+02'),
-    (903, 103, 1, 'PUBLISHED', 'Fractions Challenge', 'Three tricky questions on adding, comparing and dividing fractions.', 3, 'HARD', '2026-11-27 09:10:00+02')
+    (1001, 101, 1, 'DRAFT', 'Planets Warm-Up', 'Three quick questions about our solar system.', 2, 'EASY', '2026-11-27 09:00:00+02'),
+    (902, 102, 1, 'DRAFT', 'Rivers and Mountains', 'Three true-or-false statements about famous rivers and peaks.', 1, 'MEDIUM', '2026-11-27 09:05:00+02'),
+    (903, 103, 1, 'DRAFT', 'Fractions Challenge', 'Three tricky questions on adding, comparing and dividing fractions.', 3, 'HARD', '2026-11-27 09:10:00+02')
 ON CONFLICT DO NOTHING;
 
--- Only set on a fresh seed, so a later republish of a seeded quiz is not undone on restart.
-UPDATE quizzes SET latest_published_revision_id = 1001 WHERE id = 101 AND latest_published_revision_id IS NULL;
-UPDATE quizzes SET latest_published_revision_id = 902 WHERE id = 102 AND latest_published_revision_id IS NULL;
-UPDATE quizzes SET latest_published_revision_id = 903 WHERE id = 103 AND latest_published_revision_id IS NULL;
-
-INSERT INTO questions (id, revision_id, position, type, text) VALUES
+INSERT INTO questions (id, revision_id, position, type, text)
+SELECT seed.* FROM (VALUES
     -- Planets Warm-Up (MIXED)
     (5001, 1001, 1, 'MULTIPLE_CHOICE', 'Which planet is closest to the Sun?'),
     (5002, 1001, 2, 'TRUE_FALSE', 'Jupiter is a rocky planet.'),
@@ -51,9 +51,12 @@ INSERT INTO questions (id, revision_id, position, type, text) VALUES
     (4301, 903, 1, 'MULTIPLE_CHOICE', 'What is 3/4 + 5/6?'),
     (4302, 903, 2, 'MULTIPLE_CHOICE', 'Which fraction is the largest?'),
     (4303, 903, 3, 'MULTIPLE_CHOICE', 'What is 2/3 divided by 4/9?')
+) AS seed(id, revision_id, position, type, text)
+JOIN quiz_revisions r ON r.id = seed.revision_id AND r.state = 'DRAFT'
 ON CONFLICT DO NOTHING;
 
-INSERT INTO choices (id, question_id, position, text, is_correct) VALUES
+INSERT INTO choices (id, question_id, position, text, is_correct)
+SELECT seed.* FROM (VALUES
     (9001, 5001, 1, 'Venus', FALSE),
     (9002, 5001, 2, 'Mercury', TRUE),
     (9003, 5001, 3, 'Mars', FALSE),
@@ -79,7 +82,17 @@ INSERT INTO choices (id, question_id, position, text, is_correct) VALUES
     (8307, 4303, 1, '3/2', TRUE),
     (8308, 4303, 2, '8/27', FALSE),
     (8309, 4303, 3, '2/3', FALSE)
+) AS seed(id, question_id, position, text, is_correct)
+JOIN questions q ON q.id = seed.question_id
+JOIN quiz_revisions r ON r.id = q.revision_id AND r.state = 'DRAFT'
 ON CONFLICT DO NOTHING;
+
+UPDATE quiz_revisions SET state = 'PUBLISHED' WHERE id IN (1001, 902, 903) AND state = 'DRAFT';
+
+-- Only set on a fresh seed, so a later republish of a seeded quiz is not undone on restart.
+UPDATE quizzes SET latest_published_revision_id = 1001 WHERE id = 101 AND latest_published_revision_id IS NULL;
+UPDATE quizzes SET latest_published_revision_id = 902 WHERE id = 102 AND latest_published_revision_id IS NULL;
+UPDATE quizzes SET latest_published_revision_id = 903 WHERE id = 103 AND latest_published_revision_id IS NULL;
 
 -- Initialize the private draft's children only when inserting the draft itself. On restart,
 -- a maker's saved or published version of Moon Basics must keep exactly its own questions.

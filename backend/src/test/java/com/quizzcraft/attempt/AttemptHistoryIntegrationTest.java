@@ -153,7 +153,7 @@ class AttemptHistoryIntegrationTest {
         JdbcTemplate db = db();
         long revision2 = db.queryForObject("""
                 INSERT INTO quiz_revisions (quiz_id, number, state, title, category_id, difficulty, published_at)
-                VALUES (101, 2, 'PUBLISHED', 'Planets Warm-Up, revised', 2, 'EASY', NOW()) RETURNING id
+                VALUES (101, 2, 'DRAFT', 'Planets Warm-Up, revised', 2, 'EASY', NOW()) RETURNING id
                 """, Long.class);
         long question = db.queryForObject("""
                 INSERT INTO questions (revision_id, position, type, text)
@@ -161,6 +161,8 @@ class AttemptHistoryIntegrationTest {
                 """, Long.class, revision2);
         db.update("INSERT INTO choices (question_id, position, text, is_correct) VALUES (?, 1, 'True', false), (?, 2, 'False', true)",
                 question, question);
+        // Published content is immutable in PostgreSQL (QC-37), so the revision is built as a draft first.
+        db.update("UPDATE quiz_revisions SET state = 'PUBLISHED' WHERE id = ?", revision2);
         db.update("UPDATE quizzes SET latest_published_revision_id = ?, status = 'REMOVED' WHERE id = 101", revision2);
         try {
             restartApp();
