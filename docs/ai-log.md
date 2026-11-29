@@ -141,3 +141,47 @@ The original failing example at `4421457` now returns 201 and 1/3. The focused r
 - **Checks** — The baseline at `feb645a` passed 31 tests. After the refactoring, 33 tests passed, and 11 real error responses were byte-identical before and after. The new guard test failed 13 of 14 before the triggers and passed 14 of 14 after. The full suite passed 47 tests with 0 failures. The packaged app started on a database seeded by the old code and refused an answer-key change. The updated catalog-script SQL produced the expected catalog.
 - **Incident** — The first `mvn verify` overwrote `backend/target` while the earlier session's backend on port 8080 was running from it. That process can no longer load some classes, and its 403 responses hang. Stopping it was refused because Rim had asked to keep the servers running, so it is left for Rim to decide. Later builds skipped repackaging or used copies under the ignored `.qc19/` folder.
 - **Review** — Rim's review is pending, and QC-37 also needs a teammate's peer review. Push, the pull request and Jira updates wait for Rim's go-ahead.
+## 2026-11-29 · QC-34 · Category administration
+
+- **Request and inputs** — Bilal asked Codex to implement Sprint 3 category administration locally. Read live QC-34, AGENTS.md, README.md, MOD-01/MOD-02/MOD-04, UAT-5 category steps, and the QC-18 admin routes and D5. Started from a clean checkout and fast-forwarded master before branching at `feb645a7f2c806e45e9bcdaf69c2b5585d1ba170`.
+- **Implementation decisions** — Reused the ADMIN guard and the maker's category-status checks. PostgreSQL enforces global name uniqueness, including names held by retired rows. Rename and retirement update the existing row, and the maker picker disables an existing retired selection while excluding it for new assignments. Quiz removal belongs to QC-35.
+- **Checks** — `mvn -B verify` with `QUIZZCRAFT_TEST_DB_URL` ran 33 PostgreSQL integration tests with zero failures, errors, or skips. `npm.cmd run lint` and `npm.cmd run build` passed. Edge verified the admin and regular-user flows with the real API. [Commands, results, and screenshots](qc-34-evidence.md)
+- **Human review** — Bilal requested local changes for review and retained responsibility for commit, push, merge, and Jira updates. Review is pending.
+
+## 2026-11-29 · QC-35 · Admin removal and preserved attempts
+
+Hady asked Codex to implement and verify QC-35. The implementation sets the quiz status to REMOVED. This PostgreSQL update takes the quiz-row lock that the submission service already uses to serialize a save with removal. Published revisions, responses and scores stay available to the attempt owner.
+
+During code review, Codex found that the result screen could reuse graded answers from browser navigation history after an account switch. Result and history views now check the current session, and the result page loads feedback through the owner-checked API. The Retake action checks current public availability, including when opening a bookmarked result.
+
+The new lifecycle check failed with 404 on the starting commit, then passed with QC-35. All 32 database-backed tests passed. Chromium also verified cancel, confirm, filtered catalog visibility, denied actions, and the saved result after restarting Spring and PostgreSQL. The frontend passed lint and its production build. Human PR review is pending. [Commands, observations and screenshots](qc-35-evidence.md)
+
+### QC-35 integration after QC-34
+
+Hady asked Codex to fetch the updated master and redo the integration for his open PR. Master at `e7bab20` and the QC-35 branch at `dff51e4` both added an **Admin** link. Codex resolved the navigation conflict with one admin entry and separate Categories and Quizzes sections, and preserved both teams' AI-log entries.
+
+All 34 PostgreSQL-backed tests passed. Chromium verified both admin workflows, including removal from a retired category and private history after an application and database restart. ESLint and the production build passed. [Combined verification](qc-35-evidence.md#integration-with-qc-34-on-29-november)
+
+## 2026-11-29 · QC-38 · ENG-TEST-AUDIT, ENG-DEFECT and PLAY-01
+
+- **Tool and request** — Claude Code (Claude Opus 5.5). Ghadi asked to start QC-38 before QC-40.
+- **Inputs** — The live [QC-38 issue](https://net-team-s2bxx850.atlassian.net/browse/QC-38) (read only), requirements §4.1–4.6 and §6.4, contract §5.1–5.2, and the backend tests and code at `e7bab20`. QC-35 was merged during the work, so the results were repeated on `de950e0`.
+- **Human decisions** — Claude stopped with a draft classification before editing tests. Ghadi chose three of the four proposed corrections (hidden answer key, two correct choices, catalog filters), left the sign-out check unchanged, and chose to edit the weak tests in place with one new catalog class. Ghadi owns the commit, push and Jira updates.
+- **Correction** — Claude first told Ghadi that the maker and admin category code had no test classes. Reading the files showed that their tests are in `AuthAccessIntegrationTest`.
+- **Checks** — Green baselines: 33 tests on `e7bab20` and 34 on `de950e0`. A point for a blank answer failed 7 and 8 tests. Of 11 planted defects on `de950e0`, the original tests caught 8 and the corrected tests 11. With correct scoring, the corrected suite passed 44 of 44 on the branch after Ghadi pulled `de950e0`. Defects were planted only in exported copies, and production code is unchanged. See the [evidence](qc-38-evidence.md).
+- **Review** — Ghadi's review of the classification is pending. Claude wrote some of the audited tests, so that review matters.
+## 2026-11-29 · QC-36 · Publication pointer and two refactorings
+
+- **Request and inputs** — Bilal asked Codex to implement ENG-REVIEW and ENG-REFACTOR for QC-36. Read the live Jira ticket, working agreements, README, requirements, QC-26 review, Hady's decision, and PR #22's file list and SQL diff. Fast-forwarded master and branched locally at `de950e0ac2790b48cb7ea7297c38e5ec5a6b6df7`. [Hady's review decision](https://github.com/Bilalkameh/QuizzCraft/pull/11#issuecomment-7244504549)
+- **Implementation** — Used a composite PostgreSQL foreign key to enforce same-quiz published pointers in both directions. Retained the catalog guards and the maker transaction and lock. Moved the category response to a top-level record and extracted ordered question loading from maker metadata loading.
+- **Verification** — `mvn -B verify` with `QUIZZCRAFT_TEST_DB_URL` ran 35 PostgreSQL integration tests with zero failures, errors, or skips. The concurrent publish test demonstrated overlapping requests at the database lock. Separate SQL checks covered a populated legacy upgrade and PR #22's draft-first seed with the new pointer constraint. [Commands, results and refactoring diffs](qc-36-evidence.md)
+- **Human review** — Hady approved the design direction. Peer review of the implementation is pending. Bilal retained commit, push, merge and Jira updates.
+
+## 2026-11-29 · No ticket yet · category background pictures
+
+- **Tool and request** — Claude Code (Claude Opus 5.5). Rim asked for background pictures on two local quizzes, then changed the request to one picture per category, shown behind any quiz in that category.
+- **Inputs** — `master` at `de950e0` (including QC-34 and QC-35). The public quiz detail route (`GET /api/quizzes/{id}`) already returns the category, so no backend change was needed. Branch `category-backgrounds`.
+- **Human decisions** — Rim chose original drawings over third-party or public-domain images, and a team feature over a local-only change. Rim stopped the first ticket draft, which described per-quiz pictures, to change the scope. A second ticket attempt was blocked by Claude Code's permission check, so this work has no Jira ticket yet. Commits carry no Claude attribution, at Rim's request.
+- **Implementation** — Five original SVGs, one per category. `CategoryBackdrop.jsx` matches the category name and renders the picture full-page into `<body>`. `PlayQuiz` and `AttemptResult` use it, and the quiz shows on a translucent card. See [category-backgrounds.md](category-backgrounds.md).
+- **Checks** — `npm.cmd run lint` and `npm.cmd run build` passed. A headless Edge run showed the picture for all five categories and on a result page. The first layout placed the picture inside the panel, and it was fixed by rendering into `<body>`.
+- **Review** — Rim's review is pending. A Jira ticket is needed before merging.

@@ -1,0 +1,696 @@
+{
+  "1_before_e7bab20": {
+    "S1": {
+      "what": "Blank answer earns a point (points only; not marked correct)",
+      "verdict": "CAUGHT",
+      "ran": 33,
+      "failed": [
+        {
+          "test": "AttemptHistoryIntegrationTest.submittedAttemptReopensWithTheSameResultAndAppearsInHistory",
+          "status": "failure",
+          "message": "[GET /api/attempts/{id} returns the 201 submission body]  expected: {\"attemptId\":7002,\"quizId\":101,\"revisionId\":1001,\"title&q"
+        },
+        {
+          "test": "AttemptHistoryIntegrationTest.retakesAreSeparateRecordsListedNewestFirst",
+          "status": "failure",
+          "message": " expected: 1  but was: 2"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.mixedSubmissionReturnsOneOfThreeWithFeedback",
+          "status": "failure",
+          "message": " expected: 1  but was: 2"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.finalSelectionsExplicitBlanksAndOmissionsAreGradedOnce",
+          "status": "failure",
+          "message": " expected: 1  but was: 3"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.republicationChangesNewPlayButStillGradesTheOpenedRevision",
+          "status": "failure",
+          "message": " expected: 1  but was: 2"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.distinctRetakesCarryTheirOwnScores",
+          "status": "failure",
+          "message": " expected: 1  but was: 2"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.emptyAnswersListScoresZeroOfThree",
+          "status": "failure",
+          "message": " expected: 0  but was: 3"
+        }
+      ]
+    },
+    "S2": {
+      "what": "Blank answer is marked correct and earns a point",
+      "verdict": "CAUGHT",
+      "ran": 33,
+      "failed": [
+        {
+          "test": "AttemptHistoryIntegrationTest.attemptKeepsItsOriginalRevisionAfterRepublicationRemovalAndRestart",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "AttemptHistoryIntegrationTest.submittedAttemptReopensWithTheSameResultAndAppearsInHistory",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "AttemptHistoryIntegrationTest.retakesAreSeparateRecordsListedNewestFirst",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "AttemptHistoryIntegrationTest.historyIsPrivateToItsOwner",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "AuthAccessIntegrationTest.retiredCategoryStaysWithItsPublicationAndBlocksMakerWrites",
+          "status": "failure",
+          "message": "[POST /api/revisions/1003/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.mixedSubmissionReturnsOneOfThreeWithFeedback",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.finalSelectionsExplicitBlanksAndOmissionsAreGradedOnce",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.failedSecondAnswerInsertRollsBackAttemptAndPreviouslyInsertedAnswer",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.republicationChangesNewPlayButStillGradesTheOpenedRevision",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.distinctRetakesCarryTheirOwnScores",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.quizRemainsLockedWhileTheAnswerInsertIsWaiting",
+          "status": "error",
+          "message": "org.opentest4j.AssertionFailedError: [POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.emptyAnswersListScoresZeroOfThree",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        }
+      ]
+    },
+    "P1": {
+      "what": "Play response leaks the key under a new field name (\"answer\")",
+      "verdict": "NOT CAUGHT",
+      "ran": 33,
+      "failed": []
+    },
+    "C1": {
+      "what": "Format filter no longer matches MIXED quizzes",
+      "verdict": "NOT CAUGHT",
+      "ran": 33,
+      "failed": []
+    },
+    "C2": {
+      "what": "Difficulty filter is ignored",
+      "verdict": "NOT CAUGHT",
+      "ran": 33,
+      "failed": []
+    },
+    "C3": {
+      "what": "Removed quizzes stay in the catalog",
+      "verdict": "NOT CAUGHT",
+      "ran": 33,
+      "failed": []
+    },
+    "A1": {
+      "what": "Login always issues a USER token, so a real admin loses admin access",
+      "verdict": "NOT CAUGHT",
+      "ran": 33,
+      "failed": []
+    },
+    "M1": {
+      "what": "Publishing accepts a question with two correct choices",
+      "verdict": "NOT CAUGHT",
+      "ran": 33,
+      "failed": []
+    },
+    "H1": {
+      "what": "Reopened result reports every blank as worth a point",
+      "verdict": "CAUGHT",
+      "ran": 33,
+      "failed": [
+        {
+          "test": "AttemptHistoryIntegrationTest.submittedAttemptReopensWithTheSameResultAndAppearsInHistory",
+          "status": "failure",
+          "message": "[GET /api/attempts/{id} returns the 201 submission body]  expected: {\"attemptId\":7002,\"quizId\":101,\"revisionId\":1001,\"title&q"
+        }
+      ]
+    }
+  },
+  "2_before_de950e0": {
+    "S1": {
+      "what": "Blank answer earns a point (points only; not marked correct)",
+      "verdict": "CAUGHT",
+      "ran": 34,
+      "failed": [
+        {
+          "test": "AttemptHistoryIntegrationTest.attemptKeepsItsOriginalRevisionAfterRepublicationRemovalAndRestart",
+          "status": "failure",
+          "message": " expected: 1  but was: 2"
+        },
+        {
+          "test": "AttemptHistoryIntegrationTest.submittedAttemptReopensWithTheSameResultAndAppearsInHistory",
+          "status": "failure",
+          "message": "[GET /api/attempts/{id} returns the 201 submission body]  expected: {\"attemptId\":7002,\"quizId\":101,\"revisionId\":1001,\"title&q"
+        },
+        {
+          "test": "AttemptHistoryIntegrationTest.retakesAreSeparateRecordsListedNewestFirst",
+          "status": "failure",
+          "message": " expected: 1  but was: 2"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.mixedSubmissionReturnsOneOfThreeWithFeedback",
+          "status": "failure",
+          "message": " expected: 1  but was: 2"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.finalSelectionsExplicitBlanksAndOmissionsAreGradedOnce",
+          "status": "failure",
+          "message": " expected: 1  but was: 3"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.republicationChangesNewPlayButStillGradesTheOpenedRevision",
+          "status": "failure",
+          "message": " expected: 1  but was: 2"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.distinctRetakesCarryTheirOwnScores",
+          "status": "failure",
+          "message": " expected: 1  but was: 2"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.emptyAnswersListScoresZeroOfThree",
+          "status": "failure",
+          "message": " expected: 0  but was: 3"
+        }
+      ]
+    },
+    "S2": {
+      "what": "Blank answer is marked correct and earns a point",
+      "verdict": "CAUGHT",
+      "ran": 34,
+      "failed": [
+        {
+          "test": "AttemptHistoryIntegrationTest.attemptKeepsItsOriginalRevisionAfterRepublicationRemovalAndRestart",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "AttemptHistoryIntegrationTest.submittedAttemptReopensWithTheSameResultAndAppearsInHistory",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "AttemptHistoryIntegrationTest.retakesAreSeparateRecordsListedNewestFirst",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "AttemptHistoryIntegrationTest.historyIsPrivateToItsOwner",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "AuthAccessIntegrationTest.retiredCategoryStaysWithItsPublicationAndBlocksMakerWrites",
+          "status": "failure",
+          "message": "[POST /api/revisions/1003/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.mixedSubmissionReturnsOneOfThreeWithFeedback",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.finalSelectionsExplicitBlanksAndOmissionsAreGradedOnce",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.failedSecondAnswerInsertRollsBackAttemptAndPreviouslyInsertedAnswer",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.republicationChangesNewPlayButStillGradesTheOpenedRevision",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.distinctRetakesCarryTheirOwnScores",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.quizRemainsLockedWhileTheAnswerInsertIsWaiting",
+          "status": "error",
+          "message": "org.opentest4j.AssertionFailedError: [POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.emptyAnswersListScoresZeroOfThree",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        }
+      ]
+    },
+    "P1": {
+      "what": "Play response leaks the key under a new field name (\"answer\")",
+      "verdict": "NOT CAUGHT",
+      "ran": 34,
+      "failed": []
+    },
+    "C1": {
+      "what": "Format filter no longer matches MIXED quizzes",
+      "verdict": "CAUGHT",
+      "ran": 34,
+      "failed": [
+        {
+          "test": "AttemptHistoryIntegrationTest.attemptKeepsItsOriginalRevisionAfterRepublicationRemovalAndRestart",
+          "status": "failure",
+          "message": " Expecting EmptyList:  [] to contain:  [\"101\"] but could not find the following element(s):  [\"101\"] "
+        }
+      ]
+    },
+    "C2": {
+      "what": "Difficulty filter is ignored",
+      "verdict": "NOT CAUGHT",
+      "ran": 34,
+      "failed": []
+    },
+    "C3": {
+      "what": "Removed quizzes stay in the catalog",
+      "verdict": "CAUGHT",
+      "ran": 34,
+      "failed": [
+        {
+          "test": "AttemptHistoryIntegrationTest.attemptKeepsItsOriginalRevisionAfterRepublicationRemovalAndRestart",
+          "status": "failure",
+          "message": " Expecting  [\"101\", \"102\", \"103\"] not to contain  [\"101\"] but found  [\"101\"] "
+        }
+      ]
+    },
+    "C4": {
+      "what": "Difficulty is combined with OR instead of AND",
+      "verdict": "CAUGHT",
+      "ran": 34,
+      "failed": [
+        {
+          "test": "AuthAccessIntegrationTest.retiredCategoryStaysWithItsPublicationAndBlocksMakerWrites",
+          "status": "failure",
+          "message": " Expecting actual:  [{\"quizId\":101,\"revisionId\":1001,\"title\":\"Planets Warm-Up\",\"description\":\"Three quick"
+        }
+      ]
+    },
+    "C5": {
+      "what": "The private draft leaks into the catalog",
+      "verdict": "CAUGHT",
+      "ran": 34,
+      "failed": [
+        {
+          "test": "AttemptHistoryIntegrationTest.attemptKeepsItsOriginalRevisionAfterRepublicationRemovalAndRestart",
+          "status": "failure",
+          "message": "[GET /api/quizzes/101]  expected: 200  but was: 500"
+        },
+        {
+          "test": "AuthAccessIntegrationTest.retiredCategoryStaysWithItsPublicationAndBlocksMakerWrites",
+          "status": "failure",
+          "message": "[GET /api/quizzes/106]  expected: 200  but was: 500"
+        },
+        {
+          "test": "AuthAccessIntegrationTest.makerPublishesInOrderAndPreservesThePreviouslyPublishedRows",
+          "status": "failure",
+          "message": "[GET /api/quizzes/107]  expected: 200  but was: 500"
+        }
+      ]
+    },
+    "A1": {
+      "what": "Login always issues a USER token, so a real admin loses admin access",
+      "verdict": "CAUGHT",
+      "ran": 34,
+      "failed": [
+        {
+          "test": "AttemptHistoryIntegrationTest.attemptKeepsItsOriginalRevisionAfterRepublicationRemovalAndRestart",
+          "status": "failure",
+          "message": "[DELETE /api/admin/quizzes/101]  expected: 204  but was: 403"
+        },
+        {
+          "test": "AttemptHistoryIntegrationTest.onlyAnAdminCanRemoveAPublishedQuiz",
+          "status": "failure",
+          "message": "[DELETE /api/admin/quizzes/104]  expected: 404  but was: 403"
+        }
+      ]
+    },
+    "M1": {
+      "what": "Publishing accepts a question with two correct choices",
+      "verdict": "NOT CAUGHT",
+      "ran": 34,
+      "failed": []
+    },
+    "H1": {
+      "what": "Reopened result reports every blank as worth a point",
+      "verdict": "CAUGHT",
+      "ran": 34,
+      "failed": [
+        {
+          "test": "AttemptHistoryIntegrationTest.attemptKeepsItsOriginalRevisionAfterRepublicationRemovalAndRestart",
+          "status": "failure",
+          "message": "[original questions, choices, responses, feedback, score, and time]  expected: {\"attemptId\":7001,\"quizId\":101,\"revisionId\":1001,&q"
+        },
+        {
+          "test": "AttemptHistoryIntegrationTest.submittedAttemptReopensWithTheSameResultAndAppearsInHistory",
+          "status": "failure",
+          "message": "[GET /api/attempts/{id} returns the 201 submission body]  expected: {\"attemptId\":7002,\"quizId\":101,\"revisionId\":1001,\"title&q"
+        }
+      ]
+    }
+  },
+  "3_corrected_tests_on_de950e0": {
+    "S1": {
+      "what": "Blank answer earns a point (points only; not marked correct)",
+      "verdict": "CAUGHT",
+      "ran": 44,
+      "failed": [
+        {
+          "test": "AttemptHistoryIntegrationTest.attemptKeepsItsOriginalRevisionAfterRepublicationRemovalAndRestart",
+          "status": "failure",
+          "message": " expected: 1  but was: 2"
+        },
+        {
+          "test": "AttemptHistoryIntegrationTest.submittedAttemptReopensWithTheSameResultAndAppearsInHistory",
+          "status": "failure",
+          "message": "[GET /api/attempts/{id} returns the 201 submission body]  expected: {\"attemptId\":7002,\"quizId\":101,\"revisionId\":1001,\"title&q"
+        },
+        {
+          "test": "AttemptHistoryIntegrationTest.retakesAreSeparateRecordsListedNewestFirst",
+          "status": "failure",
+          "message": " expected: 1  but was: 2"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.mixedSubmissionReturnsOneOfThreeWithFeedback",
+          "status": "failure",
+          "message": " expected: 1  but was: 2"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.finalSelectionsExplicitBlanksAndOmissionsAreGradedOnce",
+          "status": "failure",
+          "message": " expected: 1  but was: 3"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.republicationChangesNewPlayButStillGradesTheOpenedRevision",
+          "status": "failure",
+          "message": " expected: 1  but was: 2"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.distinctRetakesCarryTheirOwnScores",
+          "status": "failure",
+          "message": " expected: 1  but was: 2"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.emptyAnswersListScoresZeroOfThree",
+          "status": "failure",
+          "message": " expected: 0  but was: 3"
+        }
+      ]
+    },
+    "S2": {
+      "what": "Blank answer is marked correct and earns a point",
+      "verdict": "CAUGHT",
+      "ran": 44,
+      "failed": [
+        {
+          "test": "AttemptHistoryIntegrationTest.attemptKeepsItsOriginalRevisionAfterRepublicationRemovalAndRestart",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "AttemptHistoryIntegrationTest.submittedAttemptReopensWithTheSameResultAndAppearsInHistory",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "AttemptHistoryIntegrationTest.retakesAreSeparateRecordsListedNewestFirst",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "AttemptHistoryIntegrationTest.historyIsPrivateToItsOwner",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "AuthAccessIntegrationTest.retiredCategoryStaysWithItsPublicationAndBlocksMakerWrites",
+          "status": "failure",
+          "message": "[POST /api/revisions/1003/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.mixedSubmissionReturnsOneOfThreeWithFeedback",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.finalSelectionsExplicitBlanksAndOmissionsAreGradedOnce",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.failedSecondAnswerInsertRollsBackAttemptAndPreviouslyInsertedAnswer",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.republicationChangesNewPlayButStillGradesTheOpenedRevision",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.distinctRetakesCarryTheirOwnScores",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.quizRemainsLockedWhileTheAnswerInsertIsWaiting",
+          "status": "error",
+          "message": "org.opentest4j.AssertionFailedError: [POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.emptyAnswersListScoresZeroOfThree",
+          "status": "failure",
+          "message": "[POST /api/revisions/1001/attempts]  expected: 201  but was: 500"
+        }
+      ]
+    },
+    "P1": {
+      "what": "Play response leaks the key under a new field name (\"answer\")",
+      "verdict": "CAUGHT",
+      "ran": 44,
+      "failed": [
+        {
+          "test": "PlaySubmissionIntegrationTest.playIncludesBothFormatsAndNeverRevealsKeysOrFeedback",
+          "status": "failure",
+          "message": " Expecting actual:  [\"choiceId\", \"text\", \"answer\"] to contain exactly in any order:  [\"choiceId\", \"text\"] but "
+        }
+      ]
+    },
+    "C1": {
+      "what": "Format filter no longer matches MIXED quizzes",
+      "verdict": "CAUGHT",
+      "ran": 44,
+      "failed": [
+        {
+          "test": "AttemptHistoryIntegrationTest.attemptKeepsItsOriginalRevisionAfterRepublicationRemovalAndRestart",
+          "status": "failure",
+          "message": " Expecting EmptyList:  [] to contain:  [\"101\"] but could not find the following element(s):  [\"101\"] "
+        },
+        {
+          "test": "CatalogFilterIntegrationTest.cardShowsTheFieldsAgreedInTheContract",
+          "status": "failure",
+          "message": " expected: 1  but was: 0"
+        },
+        {
+          "test": "CatalogFilterIntegrationTest.filtersReturnExactlyTheExpectedTitles(String, String, String)[2]",
+          "status": "failure",
+          "message": "[Science + Easy + True/False]  Expecting actual:  [] to contain exactly in any order:  [\"Planets Warm-Up\"] but could not find the following elements: "
+        },
+        {
+          "test": "CatalogFilterIntegrationTest.filtersReturnExactlyTheExpectedTitles(String, String, String)[3]",
+          "status": "failure",
+          "message": "[format = Multiple choice]  Expecting actual:  [\"Fractions Challenge\"] to contain exactly in any order:  [\"Planets Warm-Up\", \"Fractions"
+        },
+        {
+          "test": "CatalogFilterIntegrationTest.filtersReturnExactlyTheExpectedTitles(String, String, String)[4]",
+          "status": "failure",
+          "message": "[format = True/False]  Expecting actual:  [\"Rivers and Mountains\"] to contain exactly in any order:  [\"Planets Warm-Up\", \"Rivers and Mo"
+        }
+      ]
+    },
+    "C2": {
+      "what": "Difficulty filter is ignored",
+      "verdict": "CAUGHT",
+      "ran": 44,
+      "failed": [
+        {
+          "test": "CatalogFilterIntegrationTest.filtersReturnExactlyTheExpectedTitles(String, String, String)[5]",
+          "status": "failure",
+          "message": "[difficulty = Medium]  Expecting actual:  [\"Planets Warm-Up\", \"Rivers and Mountains\", \"Fractions Challenge\"] to contain exactly in"
+        },
+        {
+          "test": "CatalogFilterIntegrationTest.filtersReturnExactlyTheExpectedTitles(String, String, String)[8]",
+          "status": "failure",
+          "message": "[Science + Hard (no match)]  Expecting actual:  [\"Planets Warm-Up\"] to contain exactly in any order:  [] but the following elements were unexpected:  "
+        }
+      ]
+    },
+    "C3": {
+      "what": "Removed quizzes stay in the catalog",
+      "verdict": "CAUGHT",
+      "ran": 44,
+      "failed": [
+        {
+          "test": "AttemptHistoryIntegrationTest.attemptKeepsItsOriginalRevisionAfterRepublicationRemovalAndRestart",
+          "status": "failure",
+          "message": " Expecting  [\"101\", \"102\", \"103\"] not to contain  [\"101\"] but found  [\"101\"] "
+        }
+      ]
+    },
+    "C4": {
+      "what": "Difficulty is combined with OR instead of AND",
+      "verdict": "CAUGHT",
+      "ran": 44,
+      "failed": [
+        {
+          "test": "AuthAccessIntegrationTest.retiredCategoryStaysWithItsPublicationAndBlocksMakerWrites",
+          "status": "failure",
+          "message": " Expecting actual:  [{\"quizId\":101,\"revisionId\":1001,\"title\":\"Planets Warm-Up\",\"description\":\"Three quick"
+        },
+        {
+          "test": "CatalogFilterIntegrationTest.filtersReturnExactlyTheExpectedTitles(String, String, String)[3]",
+          "status": "failure",
+          "message": "[format = Multiple choice]  Expecting actual:  [\"Planets Warm-Up\", \"Rivers and Mountains\", \"Fractions Challenge\"] to contain exact"
+        },
+        {
+          "test": "CatalogFilterIntegrationTest.filtersReturnExactlyTheExpectedTitles(String, String, String)[4]",
+          "status": "failure",
+          "message": "[format = True/False]  Expecting actual:  [\"Planets Warm-Up\", \"Rivers and Mountains\", \"Fractions Challenge\"] to contain exactly in"
+        },
+        {
+          "test": "CatalogFilterIntegrationTest.filtersReturnExactlyTheExpectedTitles(String, String, String)[5]",
+          "status": "failure",
+          "message": "[difficulty = Medium]  Expecting actual:  [\"Planets Warm-Up\", \"Rivers and Mountains\", \"Fractions Challenge\"] to contain exactly in"
+        },
+        {
+          "test": "CatalogFilterIntegrationTest.filtersReturnExactlyTheExpectedTitles(String, String, String)[8]",
+          "status": "failure",
+          "message": "[Science + Hard (no match)]  Expecting actual:  [\"Planets Warm-Up\", \"Fractions Challenge\"] to contain exactly in any order:  [] but the foll"
+        }
+      ]
+    },
+    "C5": {
+      "what": "The private draft leaks into the catalog",
+      "verdict": "CAUGHT",
+      "ran": 44,
+      "failed": [
+        {
+          "test": "AttemptHistoryIntegrationTest.attemptKeepsItsOriginalRevisionAfterRepublicationRemovalAndRestart",
+          "status": "failure",
+          "message": "[GET /api/quizzes/101]  expected: 200  but was: 500"
+        },
+        {
+          "test": "AuthAccessIntegrationTest.retiredCategoryStaysWithItsPublicationAndBlocksMakerWrites",
+          "status": "failure",
+          "message": "[GET /api/quizzes/106]  expected: 200  but was: 500"
+        },
+        {
+          "test": "AuthAccessIntegrationTest.makerPublishesInOrderAndPreservesThePreviouslyPublishedRows",
+          "status": "failure",
+          "message": "[GET /api/quizzes/107]  expected: 404  but was: 200"
+        },
+        {
+          "test": "CatalogFilterIntegrationTest.privateDraftIsAbsentFromEveryFilterCombination",
+          "status": "failure",
+          "message": "[&&]  Expecting  [\"Planets Warm-Up\",  \"Rivers and Mountains\",  \"Fractions Challenge\",  \"Moon Basics\"] not to con"
+        },
+        {
+          "test": "CatalogFilterIntegrationTest.filtersReturnExactlyTheExpectedTitles(String, String, String)[1]",
+          "status": "failure",
+          "message": "[no filters]  Expecting actual:  [\"Planets Warm-Up\",  \"Rivers and Mountains\",  \"Fractions Challenge\",  \"Moon Basics\"] to"
+        },
+        {
+          "test": "CatalogFilterIntegrationTest.filtersReturnExactlyTheExpectedTitles(String, String, String)[2]",
+          "status": "failure",
+          "message": "[Science + Easy + True/False]  Expecting actual:  [\"Planets Warm-Up\", \"Moon Basics\"] to contain exactly in any order:  [\"Planets Warm-U"
+        },
+        {
+          "test": "CatalogFilterIntegrationTest.filtersReturnExactlyTheExpectedTitles(String, String, String)[4]",
+          "status": "failure",
+          "message": "[format = True/False]  Expecting actual:  [\"Planets Warm-Up\", \"Rivers and Mountains\", \"Moon Basics\"] to contain exactly in any ord"
+        }
+      ]
+    },
+    "A1": {
+      "what": "Login always issues a USER token, so a real admin loses admin access",
+      "verdict": "CAUGHT",
+      "ran": 44,
+      "failed": [
+        {
+          "test": "AttemptHistoryIntegrationTest.attemptKeepsItsOriginalRevisionAfterRepublicationRemovalAndRestart",
+          "status": "failure",
+          "message": "[DELETE /api/admin/quizzes/101]  expected: 204  but was: 403"
+        },
+        {
+          "test": "AttemptHistoryIntegrationTest.onlyAnAdminCanRemoveAPublishedQuiz",
+          "status": "failure",
+          "message": "[DELETE /api/admin/quizzes/104]  expected: 404  but was: 403"
+        }
+      ]
+    },
+    "M1": {
+      "what": "Publishing accepts a question with two correct choices",
+      "verdict": "CAUGHT",
+      "ran": 44,
+      "failed": [
+        {
+          "test": "AuthAccessIntegrationTest.makerPublishesInOrderAndPreservesThePreviouslyPublishedRows",
+          "status": "failure",
+          "message": "[POST /api/my/quizzes/108/publish]  expected: 422  but was: 201"
+        }
+      ]
+    },
+    "H1": {
+      "what": "Reopened result reports every blank as worth a point",
+      "verdict": "CAUGHT",
+      "ran": 44,
+      "failed": [
+        {
+          "test": "AttemptHistoryIntegrationTest.attemptKeepsItsOriginalRevisionAfterRepublicationRemovalAndRestart",
+          "status": "failure",
+          "message": "[original questions, choices, responses, feedback, score, and time]  expected: {\"attemptId\":7001,\"quizId\":101,\"revisionId\":1001,&q"
+        },
+        {
+          "test": "AttemptHistoryIntegrationTest.submittedAttemptReopensWithTheSameResultAndAppearsInHistory",
+          "status": "failure",
+          "message": "[GET /api/attempts/{id} returns the 201 submission body]  expected: {\"attemptId\":7002,\"quizId\":101,\"revisionId\":1001,\"title&q"
+        }
+      ]
+    }
+  }
+}

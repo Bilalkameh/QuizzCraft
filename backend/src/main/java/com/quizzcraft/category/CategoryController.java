@@ -19,7 +19,4 @@ public class CategoryController {
                 .map(category -> new CategoryResponse(category.id(), category.name(), category.status().name()))
                 .toList();
     }
-
-    public record CategoryResponse(long id, String name, String status) {
-    }
 }

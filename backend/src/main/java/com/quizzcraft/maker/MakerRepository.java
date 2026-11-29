@@ -74,6 +74,14 @@ class MakerRepository {
     }
 
     DraftInput load(long revisionId) {
+        List<Question> questions = loadQuestions(revisionId);
+        return jdbc.sql("SELECT title, description, category_id, difficulty FROM quiz_revisions WHERE id = :revision")
+                .param("revision", revisionId)
+                .query((row, index) -> new DraftInput(row.getString("title"), row.getString("description"),
+                        row.getObject("category_id", Long.class), row.getString("difficulty"), questions)).single();
+    }
+
+    private List<Question> loadQuestions(long revisionId) {
         List<Question> questions = new ArrayList<>();
         List<Choice> choices = null;
         long currentQuestionId = 0;
@@ -96,10 +104,7 @@ class MakerRepository {
                 choices.add(row.choice());
             }
         }
-        return jdbc.sql("SELECT title, description, category_id, difficulty FROM quiz_revisions WHERE id = :revision")
-                .param("revision", revisionId)
-                .query((row, index) -> new DraftInput(row.getString("title"), row.getString("description"),
-                        row.getObject("category_id", Long.class), row.getString("difficulty"), questions)).single();
+        return questions;
     }
 
     void replace(long draftId, DraftInput draft) {

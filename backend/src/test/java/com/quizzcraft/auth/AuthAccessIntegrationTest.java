@@ -13,6 +13,7 @@ import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
@@ -32,9 +33,13 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import javax.sql.DataSource;
 
+import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.awaitility.Awaitility.await;
 
 @EnabledIfEnvironmentVariable(named = "QUIZZCRAFT_TEST_DB_URL", matches = ".+")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -182,6 +187,106 @@ class AuthAccessIntegrationTest {
     }
 
     @Test
+    void adminCategoryValidationAndAuthorization() throws Exception {
+        String admin = adminToken();
+        String user = makerToken(email());
+        String categories = "/api/admin/categories";
+        String name = "QC-34 Validation";
+        var body = Map.of("name", name);
+        long id = request("POST", categories, body, admin).expect(201).required("id").asLong();
+        String category = categories + "/" + id;
+
+        for (String token : new String[]{user, null}) {
+            int status = token == null ? 401 : 403;
+            String error = token == null ? "UNAUTHORIZED" : "FORBIDDEN";
+            assertThat(request("POST", categories, body, token).expect(status).path("error").asText()).isEqualTo(error);
+            assertThat(request("PATCH", category, body, token).expect(status).path("error").asText()).isEqualTo(error);
+            assertThat(request("POST", category + "/retire", null, token).expect(status).path("error").asText())
+                    .isEqualTo(error);
+        }
+
+        assertThat(request("POST", categories, Map.of("name", " \t "), admin).expect(422)
+                .findValuesAsText("field")).containsExactly("name");
+        request("PATCH", category, Map.of("name", ""), admin).expect(422);
+        request("POST", categories, Map.of("name", "a".repeat(256)), admin).expect(422);
+        assertThat(request("POST", categories, Map.of("name", " " + name + " "), admin).expect(409)
+                .path("error").asText()).isEqualTo("CATEGORY_NAME_CONFLICT");
+        request("PATCH", category, Map.of("name", "Geography"), admin).expect(409);
+        request("PATCH", categories + "/" + Long.MAX_VALUE, body, admin).expect(404);
+        request("POST", categories + "/" + Long.MAX_VALUE + "/retire", null, admin).expect(404);
+
+        request("POST", category + "/retire", null, admin).expect(200);
+        request("POST", categories, body, admin).expect(409);
+        request("PATCH", categories + "/1", body, admin).expect(409);
+    }
+
+    @Test
+    void retiredCategoryStaysWithItsPublicationAndBlocksMakerWrites() throws Exception {
+        String admin = adminToken();
+        String maker = makerToken(email());
+        String categories = "/api/admin/categories";
+        JsonNode created = request("POST", categories, Map.of("name", "  QC-34 History  "), admin).expect(201);
+        long id = created.required("id").asLong();
+        assertThat(created.required("name").asText()).isEqualTo("QC-34 History");
+        assertThat(created.required("status").asText()).isEqualTo("ACTIVE");
+
+        String quizzes = "/api/my/quizzes";
+        long quizId = request("POST", quizzes, Map.of(), maker).expect(201).required("quizId").asLong();
+        String draft = quizzes + "/" + quizId + "/draft";
+        String publish = quizzes + "/" + quizId + "/publish";
+        var input = (ObjectNode) json.readTree("""
+                {"title":"QC-34 existing quiz","difficulty":"EASY","questions":[
+                  {"type":"TRUE_FALSE","text":"History studies the past.","choices":[
+                    {"text":"True","isCorrect":true},{"text":"False","isCorrect":false}]}]}
+                """);
+        input.put("categoryId", id);
+        request("PUT", draft, input, maker).expect(200);
+        long revisionId = request("POST", publish, null, maker).expect(201).required("revisionId").asLong();
+        // Materialize the next draft while the category is still active.
+        request("PUT", draft, input, maker).expect(200);
+
+        String category = categories + "/" + id;
+        JsonNode renamed = request("PATCH", category, Map.of("name", "  QC-34 World History  "), admin).expect(200);
+        assertThat(renamed.required("id").asLong()).isEqualTo(id);
+        assertThat(renamed.required("name").asText()).isEqualTo("QC-34 World History");
+        String detail = "/api/quizzes/" + quizId;
+        assertThat(request("GET", detail, null, null).expect(200).required("category")).isEqualTo(renamed);
+
+        JsonNode retired = request("POST", category + "/retire", null, admin).expect(200);
+        assertThat(retired.required("id").asLong()).isEqualTo(id);
+        assertThat(retired.required("name")).isEqualTo(renamed.required("name"));
+        assertThat(retired.required("status").asText()).isEqualTo("RETIRED");
+        assertThat(request("POST", category + "/retire", null, admin).expect(200)).isEqualTo(retired);
+        assertThat(request("GET", "/api/categories", null, null).expect(200)).contains(retired);
+
+        JsonNode publication = request("GET", detail, null, null).expect(200);
+        assertThat(publication.required("category")).isEqualTo(retired);
+        assertThat(publication.required("revisionId").asLong()).isEqualTo(revisionId);
+        assertThat(request("GET", "/api/quizzes?categoryId=" + id, null, null).expect(200).required("items"))
+                .containsExactly(publication);
+        JsonNode play = request("GET", detail + "/play", null, maker).expect(200);
+        assertThat(play.required("revisionId").asLong()).isEqualTo(revisionId);
+        request("POST", "/api/revisions/" + revisionId + "/attempts", Map.of("answers", List.of()), maker).expect(201);
+
+        long newQuiz = request("POST", quizzes, Map.of(), maker).expect(201).required("quizId").asLong();
+        JsonNode saveError = request("PUT", quizzes + "/" + newQuiz + "/draft", input, maker).expect(422);
+        JsonNode publishError = request("POST", publish, null, maker).expect(422);
+        for (JsonNode error : List.of(saveError, publishError)) {
+            assertThat(error.findValuesAsText("field")).containsExactly("categoryId");
+            assertThat(error.required("fieldErrors").get(0).required("message").asText()).isEqualTo("Category is retired");
+        }
+        assertThat(request("GET", detail, null, null).expect(200)).isEqualTo(publication);
+    }
+
+    private String adminToken() {
+        Instant now = Instant.now();
+        JwtClaimsSet claims = JwtClaimsSet.builder().issuer("quizzcraft").subject("1")
+                .claim("role", "ADMIN").issuedAt(now).expiresAt(now.plusSeconds(60)).build();
+        var header = JwsHeader.with(MacAlgorithm.HS256).build();
+        return app.getBean(JwtEncoder.class).encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+    }
+
+    @Test
     void invalidExpiredAndDamagedTokensCannotOpenPrivateRoutes() throws Exception {
         String email = email();
         JsonNode user = register(email).expect(201);
@@ -246,6 +351,32 @@ class AuthAccessIntegrationTest {
     }
 
     @Test
+    void publicationPointerRejectsInvalidTargetsAndTargetChanges() throws Exception {
+        var jdbc = app.getBean(JdbcTemplate.class);
+        String owner = makerToken(email());
+        long quiz = request("POST", "/api/my/quizzes", Map.of(), owner).expect(201).required("quizId").asLong();
+        assertThat(jdbc.queryForObject("SELECT latest_published_revision_id FROM quizzes WHERE id = ?", Long.class, quiz))
+                .isNull();
+        long draft = jdbc.queryForObject("SELECT id FROM quiz_revisions WHERE quiz_id = ?", Long.class, quiz);
+        assertPointerViolation(() -> jdbc.update(
+                "UPDATE quizzes SET latest_published_revision_id = ? WHERE id = ?", draft, quiz));
+        assertPointerViolation(() -> jdbc.update(
+                "UPDATE quizzes SET latest_published_revision_id = 1001 WHERE id = ?", quiz));
+        assertPointerViolation(() -> jdbc.update("UPDATE quiz_revisions SET state = 'DRAFT' WHERE id = 1001"));
+        assertPointerViolation(() -> jdbc.update("UPDATE quiz_revisions SET quiz_id = ? WHERE id = 1001", quiz));
+        // The quiz still has no pointer, and the previously published seed still opens.
+        assertThat(jdbc.queryForObject("SELECT latest_published_revision_id FROM quizzes WHERE id = ?", Long.class, quiz))
+                .isNull();
+        assertThat(request("GET", "/api/quizzes/101", null, null).expect(200).required("revisionId").asLong())
+                .isEqualTo(1001);
+    }
+
+    private static void assertPointerViolation(Runnable update) {
+        assertThatThrownBy(update::run).isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("quizzes_latest_publication_fk");
+    }
+
+    @Test
     void makerPublishesInOrderAndPreservesThePreviouslyPublishedRows() throws Exception {
         String owner = makerToken(email());
         String other = makerToken(email());
@@ -268,11 +399,28 @@ class AuthAccessIntegrationTest {
         assertThat(request("PUT", draft, body, owner).expect(422).findValuesAsText("field"))
                 .containsExactly("categoryId");
         body.put("categoryId", categoryId);
+        var questions = body.withArray("questions");
+        questions.addObject().put("type", "MULTIPLE_CHOICE").put("text", "Choices to add later").putArray("choices");
+        JsonNode withEmptyChoices = request("PUT", draft, body, owner).expect(200);
+        assertThat(request("GET", draft, null, owner).expect(200)).isEqualTo(withEmptyChoices);
+        assertThat(withEmptyChoices.at("/questions/2/choices")).isEmpty();
+        questions.remove(2);
         request("PUT", draft, body, owner).expect(200);
         assertThat(request("POST", publish, null, owner).expect(422).findValuesAsText("field"))
                 .containsExactly("questions[1].choices");
+        // QC-38: two correct choices are as invalid as none, for both question types (MAKE-03).
+        var secondChoice = (ObjectNode) body.at("/questions/0/choices/1");
         var falseChoice = (ObjectNode) body.at("/questions/1/choices/0");
-        falseChoice.put("isCorrect", true);
+        var trueChoice = (ObjectNode) body.at("/questions/1/choices/1");
+        for (var choice : List.of(secondChoice, falseChoice, trueChoice)) {
+            choice.put("isCorrect", true);
+        }
+        request("PUT", draft, body, owner).expect(200);
+        assertThat(request("POST", publish, null, owner).expect(422).findValuesAsText("field"))
+                .containsExactly("questions[0].choices", "questions[1].choices");
+        request("GET", detail, null, null).expect(404);
+        secondChoice.put("isCorrect", false);
+        trueChoice.put("isCorrect", false);
         JsonNode saved = request("PUT", draft, body, owner).expect(200);
         assertThat(saved.at("/questions/1/choices").findValuesAsText("text")).containsExactly("True", "False");
         assertThat(saved.at("/questions/1/choices/1/isCorrect").asBoolean()).isTrue();
@@ -328,17 +476,52 @@ class AuthAccessIntegrationTest {
         assertThat(request("GET", detail, null, null).expect(200)).isEqualTo(catalogDetail);
         assertCatalogContains(catalogDetail);
 
+        assertThat(jdbc.queryForList("SELECT id FROM quiz_revisions WHERE quiz_id = ? AND state = 'DRAFT'",
+                Long.class, quizId)).containsExactly(draftId);
         JsonNode second;
         try (var callers = Executors.newFixedThreadPool(2)) {
-            var firstPublish = callers.submit(() -> request("POST", publish, null, owner));
-            var secondPublish = callers.submit(() -> request("POST", publish, null, owner));
-            Reply one = firstPublish.get();
-            Reply two = secondPublish.get();
+            var dataSource = app.getBean(DataSource.class);
+            Future<Reply> firstPublish;
+            Future<Reply> secondPublish;
+            try (var gate = dataSource.getConnection();
+                 var statement = gate.prepareStatement("SELECT pg_backend_pid() FROM quizzes WHERE id = ? FOR UPDATE")) {
+                gate.setAutoCommit(false);
+                statement.setLong(1, quizId);
+                try (var row = statement.executeQuery()) {
+                    assertThat(row.next()).isTrue();
+                    int blockerPid = row.getInt(1);
+                    firstPublish = callers.submit(() -> request("POST", publish, null, owner));
+                    secondPublish = callers.submit(() -> request("POST", publish, null, owner));
+                    // The second waiter can queue behind the first rather than directly behind the gate.
+                    await().alias("both publish requests waiting on the quiz lock").atMost(10, SECONDS).until(() ->
+                            jdbc.queryForObject("""
+                                    WITH RECURSIVE waiters(pid) AS (
+                                        SELECT ?
+                                        UNION
+                                        SELECT activity.pid FROM pg_stat_activity activity JOIN waiters blocker
+                                            ON blocker.pid = ANY(pg_blocking_pids(activity.pid))
+                                        WHERE activity.datname = current_database()
+                                    )
+                                    SELECT count(*) FROM waiters
+                                    WHERE pid <> ?
+                                    """, Integer.class, blockerPid, blockerPid) == 2);
+                } finally {
+                    gate.rollback();
+                }
+            }
+            Reply one = firstPublish.get(10, SECONDS);
+            Reply two = secondPublish.get(10, SECONDS);
             assertThat(List.of(one.status(), two.status())).containsExactlyInAnyOrder(201, 422);
             second = (one.status() == 201 ? one : two).body();
+            assertThat((one.status() == 422 ? one : two).body().findValuesAsText("field")).containsExactly("draft");
         }
         assertThat(second.path("number").asInt()).isEqualTo(2);
-        assertThat(second.path("revisionId").asLong()).isNotEqualTo(firstId);
+        assertThat(second.path("revisionId").asLong()).isEqualTo(draftId);
+        assertThat(jdbc.queryForList("""
+                SELECT id FROM quiz_revisions WHERE quiz_id = ? AND state = 'PUBLISHED' ORDER BY number
+                """, Long.class, quizId)).containsExactly(firstId, draftId);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM quiz_revisions WHERE quiz_id = ?", Integer.class, quizId))
+                .isEqualTo(2);
         JsonNode latestDetail = request("GET", detail, null, null).expect(200);
         assertThat(latestDetail.path("title").asText()).isEqualTo("Latest publication");
         assertThat(latestDetail.path("revisionId").asLong()).isEqualTo(second.path("revisionId").asLong());

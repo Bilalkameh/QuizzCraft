@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { player } from '../api.js';
+import CategoryBackdrop from '../backgrounds/CategoryBackdrop.jsx';
 import { SignInRequired } from '../maker/errors.jsx';
 
 function submitErrorMessage(error) {
@@ -84,7 +85,7 @@ export default function PlayQuiz() {
     const body = questions.map((q) => ({ questionId: q.questionId, choiceId: answers[q.questionId] ?? null }));
     try {
       const result = await player.submit(quiz.revisionId, body);
-      navigate(`/attempts/${result.attemptId}`, { state: { result } });
+      navigate(`/attempts/${result.attemptId}`);
     } catch (error) {
       setSubmitError(error);
       setSubmitting(false);
@@ -95,6 +96,7 @@ export default function PlayQuiz() {
 
   return (
     <section className="player" aria-labelledby="player-title">
+      <CategoryBackdrop quizId={quiz.quizId} />
       <div className="page-heading">
         <h1 id="player-title">{quiz.title}</h1>
         <p className="player-meta">

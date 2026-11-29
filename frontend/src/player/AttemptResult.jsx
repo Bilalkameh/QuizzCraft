@@ -1,39 +1,50 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router';
-import { player } from '../api.js';
+import { Link, useParams } from 'react-router';
+import { api, player } from '../api.js';
 import { useSession } from '../auth.js';
+import CategoryBackdrop from '../backgrounds/CategoryBackdrop.jsx';
 import { SignInRequired } from '../maker/errors.jsx';
 import { formatDateTime } from './format.js';
 
 export default function AttemptResult() {
   const { attemptId } = useParams();
-  const location = useLocation();
   const session = useSession();
-  // Right after submitting, the 201 body is passed along so the result shows without a second request.
-  // The browser keeps that state across reloads, so it is used only while signed in. Otherwise the result
-  // is loaded from the server, which asks for sign-in.
-  const fresh = location.state?.result;
-  const initial = session && fresh && String(fresh.attemptId) === attemptId ? fresh : null;
-  const [load, setLoad] = useState({ result: initial, error: null });
+  if (!session) return <SignInRequired message="Sign in to see your results." hint="Results are saved to your account." />;
+  return <SavedResult key={`${session.user.id}/${attemptId}`} attemptId={attemptId} />;
+}
+
+function Retake({ quizId }) {
+  const [status, setStatus] = useState('loading');
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    const request = new AbortController();
+    setStatus('loading');
+    api(`/api/quizzes/${quizId}`, { signal: request.signal })
+      .then(() => setStatus('available'))
+      .catch((error) => {
+        if (!request.signal.aborted) setStatus(error.status === 404 ? 'removed' : 'error');
+      });
+    return () => request.abort();
+  }, [quizId, retry]);
+
+  if (status === 'loading') return null;
+  if (status === 'removed') return <span className="tag">Quiz removed</span>;
+  if (status === 'error') return <button type="button" className="secondary" onClick={() => setRetry((n) => n + 1)}>Recheck quiz availability</button>;
+  return <Link className="button-link" to={`/quizzes/${quizId}/play`}>Retake</Link>;
+}
+
+function SavedResult({ attemptId }) {
+  const [load, setLoad] = useState({ result: null, error: null });
 
   useEffect(() => {
-    if (initial) {
-      setLoad({ result: initial, error: null });
-      return undefined;
-    }
     const request = new AbortController();
-    setLoad({ result: null, error: null });
     player.getAttempt(attemptId, request.signal)
       .then((result) => setLoad({ result, error: null }))
       .catch((error) => {
         if (!request.signal.aborted) setLoad({ result: null, error });
       });
     return () => request.abort();
-  }, [attemptId, initial]);
-
-  if (load.error?.status === 401) {
-    return <SignInRequired message="Sign in to see your results." hint="Results are saved to your account." />;
-  }
+  }, [attemptId]);
   if (load.error) {
     const message = load.error.status === 403
       ? 'This result belongs to another player.'
@@ -52,6 +63,7 @@ export default function AttemptResult() {
 
   return (
     <section className="result" aria-labelledby="result-title">
+      <CategoryBackdrop quizId={result.quizId} />
       <div className="page-heading">
         <h1 id="result-title">{result.title}</h1>
         <p className="score" aria-label={`Score ${result.score} out of ${result.maxScore}`}>
@@ -80,7 +92,7 @@ export default function AttemptResult() {
       </ol>
 
       <div className="editor-actions">
-        <Link className="button-link" to={`/quizzes/${result.quizId}/play`}>Retake</Link>
+        <Retake quizId={result.quizId} />
         <Link className="button-link secondary" to="/me/attempts">My history</Link>
       </div>
     </section>

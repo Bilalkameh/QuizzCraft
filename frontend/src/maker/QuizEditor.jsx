@@ -199,8 +199,9 @@ export default function QuizEditor() {
   const errorsForQuestion = (index) => fieldErrors.filter((error) => error.field.startsWith(`questions[${index}]`));
 
   // Retired categories stay listed only when this draft already uses one, so its 422 is visible (D5).
-  const categoryOptions = categories.filter(
-    (category) => category.status === 'ACTIVE' || String(category.id) === form.categoryId,
+  const categoryOptions = categories.filter((category) => category.status === 'ACTIVE');
+  const retiredCategory = categories.find(
+    (category) => category.status === 'RETIRED' && String(category.id) === form.categoryId,
   );
 
   async function run(kind) {
@@ -283,8 +284,9 @@ export default function QuizEditor() {
                 aria-invalid={errorsFor('categoryId').length > 0}
               >
                 <option value="">Choose a category</option>
-                {categoryOptions.map(({ id, name, status }) => (
-                  <option key={id} value={String(id)}>{status === 'RETIRED' ? `${name} (retired)` : name}</option>
+                {retiredCategory && <option value={form.categoryId} disabled>{retiredCategory.name} (retired)</option>}
+                {categoryOptions.map(({ id, name }) => (
+                  <option key={id} value={String(id)}>{name}</option>
                 ))}
               </select>
             </label>

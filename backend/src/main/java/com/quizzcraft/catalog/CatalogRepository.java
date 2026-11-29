@@ -4,7 +4,7 @@ import java.sql.Types;
 import java.util.List;
 import java.util.Optional;
 
-import com.quizzcraft.category.CategoryController.CategoryResponse;
+import com.quizzcraft.category.CategoryResponse;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
