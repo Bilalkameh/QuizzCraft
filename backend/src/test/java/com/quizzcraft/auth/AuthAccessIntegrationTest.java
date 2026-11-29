@@ -362,13 +362,19 @@ class AuthAccessIntegrationTest {
                 "UPDATE quizzes SET latest_published_revision_id = ? WHERE id = ?", draft, quiz));
         assertPointerViolation(() -> jdbc.update(
                 "UPDATE quizzes SET latest_published_revision_id = 1001 WHERE id = ?", quiz));
-        assertPointerViolation(() -> jdbc.update("UPDATE quiz_revisions SET state = 'DRAFT' WHERE id = 1001"));
-        assertPointerViolation(() -> jdbc.update("UPDATE quiz_revisions SET quiz_id = ? WHERE id = 1001", quiz));
+        // QC-37: the published-content guard refuses these before the foreign key is checked.
+        assertPublishedGuard(() -> jdbc.update("UPDATE quiz_revisions SET state = 'DRAFT' WHERE id = 1001"));
+        assertPublishedGuard(() -> jdbc.update("UPDATE quiz_revisions SET quiz_id = ? WHERE id = 1001", quiz));
         // The quiz still has no pointer, and the previously published seed still opens.
         assertThat(jdbc.queryForObject("SELECT latest_published_revision_id FROM quizzes WHERE id = ?", Long.class, quiz))
                 .isNull();
         assertThat(request("GET", "/api/quizzes/101", null, null).expect(200).required("revisionId").asLong())
                 .isEqualTo(1001);
+    }
+
+    private static void assertPublishedGuard(Runnable update) {
+        assertThatThrownBy(update::run).isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("Published revision 1001 is immutable");
     }
 
     private static void assertPointerViolation(Runnable update) {
