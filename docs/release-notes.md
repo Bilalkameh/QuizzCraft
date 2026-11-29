@@ -88,7 +88,7 @@ The licenses were read from each package's `package.json` in a clean `npm ci` an
 3. **Reload signs you out**, because the token is kept in memory (QC-24). Without `QUIZZCRAFT_JWT_SECRET`, every backend restart also signs everyone out.
 4. **No quiz detail page.** Catalog cards link straight to play (*Start quiz*). The detail screen in requirements §5.1 was not built, and `GET /api/quizzes/{id}` exists for it.
 5. **Category pictures match by name.** A renamed or new category shows no background until it is added to `src/backgrounds/CategoryBackdrop.jsx`. The pictures appear on play and result screens, not catalog cards. The feature has no Jira ticket yet.
-6. **README drift.** The README asks for PostgreSQL 16, but 18.1 was used successfully. Its persistence section refers to a category *table* on the React page, which the catalog replaced in QC-23. Check the Category filter instead.
-7. **Windows build lock.** `mvn verify` fails at `repackage` if the app is still running from the same `target/` jar. Stop it first, or follow the README order.
+6. **README drift, fixed on the `QC-42` branch.** The README now says PostgreSQL 16 or newer (verified with 16 and 18.1). Its persistence section now points to the catalog's Category filter instead of the category *table* that QC-23 replaced.
+7. **Windows build lock.** `mvn verify` fails at `repackage` if the app is still running from the same `target/` jar. The README now says to stop it first.
 8. **SpotBugs: 5 report-only findings.** `DMI_RANDOM_USED_ONLY_ONCE` (AuthSecurity, high priority), `CT_CONSTRUCTOR_THROW` (AccountService), `UWF_UNWRITTEN_FIELD` (Category), and `EI_EXPOSE_REP` / `EI_EXPOSE_REP2` (`common.ApiError`, new since QC-30 and caused by the QC-37 refactoring). They are candidates for QC-40.
 9. **Out of scope** for this release, from requirements §4.8: mobile layouts, load testing and hosted deployment.

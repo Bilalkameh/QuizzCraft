@@ -63,7 +63,7 @@ The release exit criterion in §6.6 needs one named commit with everything green
 
 ## Other findings
 
-These are not blockers. They are recorded in the [release notes](release-notes.md#known-limitations).
+These are not blockers. They are recorded in the [release notes](release-notes.md#known-limitations). Findings 1–3 are corrected in the README on the `QC-42` branch.
 
 1. The README says PostgreSQL 16. The rehearsal used 18.1 without problems.
 2. The README's persistence section says to "record the ID and name shown in the table" on the React page. That category table was replaced by the catalog in QC-23. The new category appears in the catalog's Category filter instead.
