@@ -362,8 +362,10 @@ class AuthAccessIntegrationTest {
                 "UPDATE quizzes SET latest_published_revision_id = ? WHERE id = ?", draft, quiz));
         assertPointerViolation(() -> jdbc.update(
                 "UPDATE quizzes SET latest_published_revision_id = 1001 WHERE id = ?", quiz));
-        assertPointerViolation(() -> jdbc.update("UPDATE quiz_revisions SET state = 'DRAFT' WHERE id = 1001"));
-        assertPointerViolation(() -> jdbc.update("UPDATE quiz_revisions SET quiz_id = ? WHERE id = 1001", quiz));
+        // Changing a published revision is refused by the QC-37 immutability trigger before the QC-36 foreign key
+        // is checked. Either guard refusing is the required behavior.
+        assertPublishedRevisionChangeRefused(() -> jdbc.update("UPDATE quiz_revisions SET state = 'DRAFT' WHERE id = 1001"));
+        assertPublishedRevisionChangeRefused(() -> jdbc.update("UPDATE quiz_revisions SET quiz_id = ? WHERE id = 1001", quiz));
         // The quiz still has no pointer, and the previously published seed still opens.
         assertThat(jdbc.queryForObject("SELECT latest_published_revision_id FROM quizzes WHERE id = ?", Long.class, quiz))
                 .isNull();
@@ -374,6 +376,11 @@ class AuthAccessIntegrationTest {
     private static void assertPointerViolation(Runnable update) {
         assertThatThrownBy(update::run).isInstanceOf(DataIntegrityViolationException.class)
                 .hasMessageContaining("quizzes_latest_publication_fk");
+    }
+
+    private static void assertPublishedRevisionChangeRefused(Runnable update) {
+        assertThatThrownBy(update::run).isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageMatching("(?s).*(quizzes_latest_publication_fk|Published revision \\d+ is immutable).*");
     }
 
     @Test
