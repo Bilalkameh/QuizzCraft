@@ -53,6 +53,9 @@ class AdminCategoryController {
         if (name.isEmpty()) {
             throw new InvalidName("Enter a category name");
         }
+        if (name.indexOf(0) >= 0) {
+            throw new InvalidName("Category name must not contain a null character");
+        }
         if (name.codePointCount(0, name.length()) > 255) {
             throw new InvalidName("Use at most 255 characters");
         }

@@ -9,6 +9,10 @@ import java.util.List;
 public record ApiError(String error, String message, List<FieldError> fieldErrors) {
     public record FieldError(String field, String message) {}
 
+    public ApiError {
+        fieldErrors = List.copyOf(fieldErrors);
+    }
+
     public static ApiError of(String error, String message) {
         return new ApiError(error, message, List.of());
     }

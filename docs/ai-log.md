@@ -186,6 +186,14 @@ All 34 PostgreSQL-backed tests passed. Chromium verified both admin workflows, i
 - **Checks** — `npm.cmd run lint` and `npm.cmd run build` passed. A headless Edge run showed the picture for all five categories and on a result page. The first layout placed the picture inside the panel, and it was fixed by rendering into `<body>`.
 - **Review** — Rim's review is pending. A Jira ticket is needed before merging.
 
+## 2026-11-29 · QC-40 · ENG-GQM repeated measurement and improvement
+
+- **Tool and request** — Claude Code (Claude Opus 5.5). Ghadi asked to check and do the last Sprint 3 ticket.
+- **Inputs** — The live [QC-40 issue](https://net-team-s2bxx850.atlassian.net/browse/QC-40) (read only), the [QC-30 baseline](qc-30-quality-baseline.md), QC-38, and master at `6b25f8f`.
+- **Human decisions** — Claude presented four verified findings. Ghadi chose A (untested `auth` decisions), B (category null character, `500`) and C (two SpotBugs findings in `ApiError`), and left D (some 4xx bodies outside the contract shape) as a limitation. Ghadi owns the commit, push and Jira updates.
+- **Implementation** — Tests first. B and C failed as expected before the fixes, and the new `auth` tests passed without a production change. Added `TokenRulesTest` and two account tests, a null-character check in `AdminCategoryController`, and a defensive copy in `ApiError`.
+- **Checks** — Same pinned tools as QC-30. 85 tests, 0 failures. `auth` branches 21 / 42 at the baseline, 23 before and 41 after. Overall branches 163 / 220 to 183 / 222. SpotBugs 5 to 3. ESLint 0 problems in 18 files. Ten planted `auth` defects: 0 caught before, 10 after. See the [comparison](qc-40-quality-improvement.md).
+- **Review** — Ghadi's review is pending. Bilal and Rim should review the changes to `AdminCategoryController` and `ApiError`.
 ## 2026-11-29 · QC-42 · Clean-clone release rehearsal and release documents
 
 - **Tool and request** — Claude Code (Claude Opus 5.5). Rim asked to update Jira for the merged QC-37, start QC-42, push the test fix, restore the local site, post the blocker on QC-42 and write the release documents.
