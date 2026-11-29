@@ -32,3 +32,16 @@ QUIZZCRAFT_TEST_DB_URL=jdbc:postgresql://127.0.0.1:55432/quizzcraft mvn -B verif
 - From `frontend/`, `npm ci`, `npm run lint` and `npm run build` succeeded.
 
 The Jira card describes quiz removal under MOD-02, HIST-01 and REV-01. In the repository, the same checks are traced under MOD-03/04, PLAY-06 and REV-03/04. [Requirements](requirements.md)
+
+## Integration with QC-34 on 29 November
+
+Tested the combined tree of PR [#20](https://github.com/Bilalkameh/QuizzCraft/pull/20) at `dff51e4` and `master` at `e7bab20`, which includes Bilal's category management in [#19](https://github.com/Bilalkameh/QuizzCraft/pull/19). Sign in as an admin, open **Admin**, then choose **Categories** or **Quizzes**. Both direct URLs still work.
+
+| Check on the combined application | Observed |
+|---|---|
+| Run `mvn -B verify` with `QUIZZCRAFT_TEST_DB_URL` set against fresh PostgreSQL 17.12 | **34 passed, 0 failed, 0 errors, 0 skipped**. This includes 12 access/category tests, 6 history/removal tests and 16 submission tests. SpotBugs reported the same three findings as the baseline. |
+| Run `npm ci`, `npm run lint` and `npm run build` | All three succeeded. |
+| Use both admin sections in Chromium | Created, renamed and retired a category, then switched to quiz removal and back. A regular user had no admin navigation and was denied on both direct routes. [Categories](qc-35/integrated-admin-categories.png) · [Quizzes](qc-35/integrated-admin-quizzes.png) |
+| Retire Science with Planets Warm-Up still published | The quiz remained filterable and playable. New drafts excluded retired categories. After the admin explicitly removed Planets Warm-Up, the retired Science filter returned no quizzes. [Filtered catalog after removal](qc-35/retired-filter-after-removal.png) |
+| Repeat the quiz-removal walkthrough | Cancel kept the detail available. Confirm returned 204, public detail and signed-in play returned 404, and an open play session returned 410 without saving an attempt. |
+| Restart PostgreSQL and Spring Boot, then sign in again | Attempt 7001 on Night Sky Check reopened with the same complete result and score of 1/2. The second user received 403. A separate same-tab check using browser Back displayed neither the score nor question feedback. |

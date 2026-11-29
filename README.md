@@ -42,7 +42,7 @@ npm.cmd run dev
 
 React runs at <http://127.0.0.1:5173/> and the API at <http://127.0.0.1:8080/api/categories>.
 
-To remove a published quiz, sign in with the local demo admin account and open **Admin**. Select **Remove** next to the quiz title, then **Confirm removal**. Players who already submitted can reopen their original results under **My history**. [QC-35 verification](docs/qc-35-evidence.md)
+To remove a published quiz, sign in with the local demo admin account and open **Admin → Quizzes**. Select **Remove** next to the quiz title, then **Confirm removal**. Players who already submitted can reopen their original results under **My history**. [QC-35 verification](docs/qc-35-evidence.md)
 
 ## Account API and tests (QC-21)
 
