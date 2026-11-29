@@ -5,7 +5,7 @@ Visitors can browse the quiz catalog and filter by category, difficulty and form
 
 ## Local setup on Windows
 
-Use PowerShell with JDK 21, Maven, Node.js 22.12 or newer, npm, and PostgreSQL 16 binaries on your PATH. PostgreSQL's [Windows downloads](https://www.postgresql.org/download/windows/) include a link to the standalone binaries. Use a fresh local cluster for this walkthrough. Its trust authentication is for this isolated, loopback-only demo.
+Use PowerShell with JDK 21, Maven, Node.js 22.12 or newer, npm, and PostgreSQL 16 or newer binaries on your PATH (verified with 16 and 18.1). PostgreSQL's [Windows downloads](https://www.postgresql.org/download/windows/) include a link to the standalone binaries. Use a fresh local cluster for this walkthrough. Its trust authentication is for this isolated, loopback-only demo.
 
 If you extract the standalone archive under `.qc19`, run `$env:Path = "$(Resolve-Path .qc19/pgsql/bin);$env:Path"` from the repository root in each terminal that runs PostgreSQL commands.
 
@@ -30,6 +30,8 @@ cd backend
 mvn -B verify
 java -jar target/quizzcraft-api-0.1.0-SNAPSHOT.jar
 ```
+
+On Windows, stop the running `java -jar` (Ctrl+C) before you run `mvn -B verify` again. The running app locks the jar, and the build fails at its final `repackage` step.
 
 Start React in another terminal from the repository root.
 
@@ -74,7 +76,7 @@ $psqlArgs = @('-X', '-h', '127.0.0.1', '-p', '55432', '-U', 'quizzcraft', '-d', 
 psql @psqlArgs -c "INSERT INTO categories (name) VALUES ('$category') RETURNING id, name;"
 ```
 
-Capture the database and API output with these commands. Open the React page and record the ID and name shown in the table.
+Capture the database and API output with these commands, and record the ID and name. On the React page, the new category appears in the catalog's **Category** filter.
 
 ```powershell
 psql @psqlArgs -At -c "SELECT id, name FROM categories WHERE name = '$category';"
@@ -89,6 +91,6 @@ Stop Spring Boot with Ctrl+C. Restart PostgreSQL with the same data directory, t
 pg_ctl -D $pgData -l "$pgData.log" -o "-h 127.0.0.1 -p 55432" -m fast -w restart
 ```
 
-Repeat the SELECT and GET, then reload the React page. Check that all three show the original ID and name. When finished, stop Spring Boot and React with Ctrl+C, then run `pg_ctl -D $pgData -m fast -w stop`.
+Repeat the SELECT and GET, then reload the React page. Check that the database and API show the original ID and name, and that the Category filter still lists the category. When finished, stop Spring Boot and React with Ctrl+C, then run `pg_ctl -D $pgData -m fast -w stop`.
 
 See the [observed QC-19 results](docs/qc-19-evidence.md), [requirements](docs/requirements.md), [working agreements](AGENTS.md#working-agreements), and [AI log](docs/ai-log.md).
