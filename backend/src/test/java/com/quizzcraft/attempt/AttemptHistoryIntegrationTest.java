@@ -164,6 +164,8 @@ class AttemptHistoryIntegrationTest {
     @Test
     void attemptKeepsItsOriginalRevisionAfterRepublicationRemovalAndRestart() {
         String token = signIn(playerA);
+        long attempt = submit(WORKED_EXAMPLE, token, 201).required("attemptId").asLong();
+        JsonNode original = get("/api/attempts/" + attempt, token, 200);
         String makerToken = signIn(playerB);
         String adminToken = signIn(admin);
         String filtered = "/api/quizzes?categoryId=2&difficulty=EASY&format=TRUE_FALSE";

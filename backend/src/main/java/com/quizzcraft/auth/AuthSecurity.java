@@ -37,6 +37,8 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 
+import com.quizzcraft.common.ApiError;
+
 @Configuration
 class AuthSecurity {
     static final String ISSUER = "quizzcraft";
@@ -91,12 +93,12 @@ class AuthSecurity {
             res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             res.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
             res.setContentType(MediaType.APPLICATION_JSON_VALUE);
-            mapper.writeValue(res.getOutputStream(), AuthError.of("UNAUTHORIZED", "Sign in to continue"));
+            mapper.writeValue(res.getOutputStream(), ApiError.of("UNAUTHORIZED", "Sign in to continue"));
         };
         AccessDeniedHandler forbidden = (req, res, failure) -> {
             res.setStatus(HttpServletResponse.SC_FORBIDDEN);
             res.setContentType(MediaType.APPLICATION_JSON_VALUE);
-            mapper.writeValue(res.getOutputStream(), AuthError.of("FORBIDDEN", "Access denied"));
+            mapper.writeValue(res.getOutputStream(), ApiError.of("FORBIDDEN", "Access denied"));
         };
 
         return http

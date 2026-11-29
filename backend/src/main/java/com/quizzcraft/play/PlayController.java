@@ -1,7 +1,5 @@
 package com.quizzcraft.play;
 
-import java.util.List;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -14,6 +12,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.quizzcraft.common.ApiError;
 
 @RestController
 class PlayController {
@@ -36,17 +36,16 @@ class PlayController {
     }
 
     @ExceptionHandler(PlayFailure.class)
-    ResponseEntity<ErrorBody> playFailure(PlayFailure failure) {
-        return ResponseEntity.status(failure.status).body(new ErrorBody(failure.code, failure.getMessage(), List.of()));
+    ResponseEntity<ApiError> playFailure(PlayFailure failure) {
+        return ResponseEntity.status(failure.status).body(ApiError.of(failure.code, failure.getMessage()));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    ErrorBody malformedBody() {
-        return new ErrorBody("INVALID_REQUEST", "Expected a valid JSON request body", List.of());
+    ApiError malformedBody() {
+        return ApiError.of("INVALID_REQUEST", "Expected a valid JSON request body");
     }
 
-    record ErrorBody(String error, String message, List<?> fieldErrors) {}
 }
 
 class PlayFailure extends RuntimeException {

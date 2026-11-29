@@ -1,6 +1,8 @@
 package com.quizzcraft.auth;
 
 import java.util.List;
+
+import com.quizzcraft.common.ApiError;
 import java.util.Locale;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -55,23 +57,23 @@ class AuthController {
     }
 
     @ExceptionHandler(AccountService.Failure.class)
-    ResponseEntity<AuthError> accountFailure(AccountService.Failure e) {
+    ResponseEntity<ApiError> accountFailure(AccountService.Failure e) {
         return ResponseEntity.status(e.status).body(e.error);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
-    AuthError invalidFields(MethodArgumentNotValidException e) {
-        List<AuthError.FieldError> fields = e.getBindingResult().getFieldErrors().stream()
-                .map(field -> new AuthError.FieldError(field.getField(), field.getDefaultMessage()))
+    ApiError invalidFields(MethodArgumentNotValidException e) {
+        List<ApiError.FieldError> fields = e.getBindingResult().getFieldErrors().stream()
+                .map(field -> new ApiError.FieldError(field.getField(), field.getDefaultMessage()))
                 .toList();
-        return new AuthError("VALIDATION_FAILED", "Check the registration fields", fields);
+        return new ApiError("VALIDATION_FAILED", "Check the registration fields", fields);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    AuthError invalidBody() {
-        return AuthError.of("INVALID_REQUEST", "Expected a valid JSON request body");
+    ApiError invalidBody() {
+        return ApiError.of("INVALID_REQUEST", "Expected a valid JSON request body");
     }
 
     private static String normalizeEmail(String email) {

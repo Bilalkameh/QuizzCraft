@@ -21,6 +21,4 @@ final class MakerModels {
     }
     record Question(String type, String text, List<Choice> choices) {}
     record Choice(String text, @JsonProperty("isCorrect") boolean isCorrect) {}
-    record ApiError(String error, String message, List<FieldError> fieldErrors) {}
-    record FieldError(String field, String message) {}
 }

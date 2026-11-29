@@ -197,7 +197,7 @@ class PlaySubmissionIntegrationTest {
         // but the new question asks for the second planet, so Venus replaces Mercury as the key.
         db.update("""
                 INSERT INTO quiz_revisions (id, quiz_id, number, state, title, category_id, difficulty, published_at)
-                VALUES (1002, 101, 2, 'PUBLISHED', 'Revised quiz', 2, 'EASY', NOW())
+                VALUES (1002, 101, 2, 'DRAFT', 'Revised quiz', 2, 'EASY', NOW())
                 """);
         db.update("""
                 INSERT INTO questions (id, revision_id, position, type, text)
@@ -207,6 +207,8 @@ class PlaySubmissionIntegrationTest {
                 INSERT INTO choices (id, question_id, position, text, is_correct) VALUES
                 (9101, 5101, 1, 'Venus', true), (9102, 5101, 2, 'Mercury', false), (9103, 5101, 3, 'Mars', false)
                 """);
+        // Published content is immutable in PostgreSQL (QC-37), so the revision is built as a draft first.
+        db.update("UPDATE quiz_revisions SET state = 'PUBLISHED' WHERE id = 1002");
         db.update("UPDATE quizzes SET latest_published_revision_id = 1002 WHERE id = 101");
         try {
             JsonNode original = submit(1001, MIXED, 201);

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.quizzcraft.attempt.AttemptHistory.HistoryItem;
+import com.quizzcraft.common.ApiError;
 
 /**
  * Private attempt history (QC-31, contract §5.4–5.5 and §3). Both routes need a signed-in user, which the
@@ -21,12 +22,6 @@ import com.quizzcraft.attempt.AttemptHistory.HistoryItem;
 @RestController
 class AttemptController {
     record HistoryResponse(List<HistoryItem> items) {}
-
-    record ErrorBody(String error, String message, List<Object> fieldErrors) {
-        static ErrorBody of(String error, String message) {
-            return new ErrorBody(error, message, List.of());
-        }
-    }
 
     private final AttemptHistory attempts;
 
@@ -43,11 +38,11 @@ class AttemptController {
     ResponseEntity<?> attempt(@PathVariable long attemptId, @AuthenticationPrincipal Jwt jwt) {
         Optional<Long> owner = attempts.ownerOf(attemptId);
         if (owner.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ErrorBody.of("NOT_FOUND", "Attempt not found"));
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiError.of("NOT_FOUND", "Attempt not found"));
         }
         if (owner.get() != userId(jwt)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(ErrorBody.of("FORBIDDEN", "This attempt belongs to another player"));
+                    .body(ApiError.of("FORBIDDEN", "This attempt belongs to another player"));
         }
         return ResponseEntity.of(attempts.result(attemptId));
     }

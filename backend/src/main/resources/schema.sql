@@ -82,6 +82,79 @@ CREATE TABLE IF NOT EXISTS choices (
     UNIQUE (question_id, position)
 );
 
+-- QC-37 (QC-26 finding "Published content lacks a database write guard"). Saved attempts point at a
+-- published revision, its questions and its choices, so PostgreSQL itself refuses to change them (contract
+-- section 2, REV-01). Drafts stay fully editable, and publishing (DRAFT -> PUBLISHED) is the only change a
+-- revision row may still receive. A revision is always created as a DRAFT and published afterwards.
+-- Quiz-level fields (quizzes.status, latest_published_revision_id) are not content and stay writable.
+-- The function bodies are single-quoted, not $$-quoted, because Spring splits this script on semicolons
+-- outside quotes.
+CREATE OR REPLACE FUNCTION guard_published_revision() RETURNS trigger LANGUAGE plpgsql AS '
+BEGIN
+    IF TG_OP = ''INSERT'' THEN
+        IF NEW.state = ''PUBLISHED'' THEN
+            RAISE EXCEPTION ''Published revisions are immutable: insert a DRAFT, then publish it''
+                USING ERRCODE = ''restrict_violation'';
+        END IF;
+        RETURN NEW;
+    END IF;
+    IF OLD.state = ''PUBLISHED'' THEN
+        RAISE EXCEPTION ''Published revision % is immutable'', OLD.id USING ERRCODE = ''restrict_violation'';
+    END IF;
+    IF TG_OP = ''DELETE'' THEN
+        RETURN OLD;
+    END IF;
+    RETURN NEW;
+END';
+
+CREATE OR REPLACE FUNCTION guard_published_question() RETURNS trigger LANGUAGE plpgsql AS '
+BEGIN
+    IF TG_OP <> ''INSERT'' AND EXISTS (
+            SELECT 1 FROM quiz_revisions WHERE id = OLD.revision_id AND state = ''PUBLISHED'') THEN
+        RAISE EXCEPTION ''Questions of published revision % are immutable'', OLD.revision_id
+            USING ERRCODE = ''restrict_violation'';
+    END IF;
+    IF TG_OP <> ''DELETE'' AND EXISTS (
+            SELECT 1 FROM quiz_revisions WHERE id = NEW.revision_id AND state = ''PUBLISHED'') THEN
+        RAISE EXCEPTION ''Questions of published revision % are immutable'', NEW.revision_id
+            USING ERRCODE = ''restrict_violation'';
+    END IF;
+    IF TG_OP = ''DELETE'' THEN
+        RETURN OLD;
+    END IF;
+    RETURN NEW;
+END';
+
+CREATE OR REPLACE FUNCTION guard_published_choice() RETURNS trigger LANGUAGE plpgsql AS '
+BEGIN
+    IF TG_OP <> ''INSERT'' AND EXISTS (
+            SELECT 1 FROM questions q JOIN quiz_revisions r ON r.id = q.revision_id
+            WHERE q.id = OLD.question_id AND r.state = ''PUBLISHED'') THEN
+        RAISE EXCEPTION ''Choices of a published revision are immutable (question %)'', OLD.question_id
+            USING ERRCODE = ''restrict_violation'';
+    END IF;
+    IF TG_OP <> ''DELETE'' AND EXISTS (
+            SELECT 1 FROM questions q JOIN quiz_revisions r ON r.id = q.revision_id
+            WHERE q.id = NEW.question_id AND r.state = ''PUBLISHED'') THEN
+        RAISE EXCEPTION ''Choices of a published revision are immutable (question %)'', NEW.question_id
+            USING ERRCODE = ''restrict_violation'';
+    END IF;
+    IF TG_OP = ''DELETE'' THEN
+        RETURN OLD;
+    END IF;
+    RETURN NEW;
+END';
+
+DROP TRIGGER IF EXISTS quiz_revisions_published_guard ON quiz_revisions;
+CREATE TRIGGER quiz_revisions_published_guard BEFORE INSERT OR UPDATE OR DELETE ON quiz_revisions
+    FOR EACH ROW EXECUTE FUNCTION guard_published_revision();
+DROP TRIGGER IF EXISTS questions_published_guard ON questions;
+CREATE TRIGGER questions_published_guard BEFORE INSERT OR UPDATE OR DELETE ON questions
+    FOR EACH ROW EXECUTE FUNCTION guard_published_question();
+DROP TRIGGER IF EXISTS choices_published_guard ON choices;
+CREATE TRIGGER choices_published_guard BEFORE INSERT OR UPDATE OR DELETE ON choices
+    FOR EACH ROW EXECUTE FUNCTION guard_published_choice();
+
 -- Attempts (contract section 2). QC-29 grades and saves them (play/AttemptStore). QC-31 reads them back
 -- (attempt/AttemptHistory). One row per submission, so a retake is a new attempt. An attempt points at the
 -- immutable published revision it was graded against, with one answer per question (choice_id NULL = blank),

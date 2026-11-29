@@ -9,6 +9,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.quizzcraft.common.ApiError;
+import com.quizzcraft.common.ApiError.FieldError;
+
 import static com.quizzcraft.maker.MakerModels.*;
 
 @Service

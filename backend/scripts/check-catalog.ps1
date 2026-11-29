@@ -107,13 +107,15 @@ try {
     Set-TestData @'
 UPDATE categories SET status = 'ACTIVE' WHERE id = 2;
 INSERT INTO quiz_revisions (id, quiz_id, number, state, title, category_id, difficulty, published_at)
-VALUES (1002, 101, 2, 'PUBLISHED', 'Planets Revised', 2, 'EASY', NOW());
+VALUES (1002, 101, 2, 'DRAFT', 'Planets Revised', 2, 'EASY', NOW());
 INSERT INTO questions (revision_id, position, type, text)
 VALUES (1002, 1, 'TRUE_FALSE', 'Earth is a planet.');
 INSERT INTO choices (question_id, position, text, is_correct)
 SELECT q.id, c.position, c.text, c.is_correct
 FROM questions q CROSS JOIN (VALUES (1, 'True', TRUE), (2, 'False', FALSE)) c(position, text, is_correct)
 WHERE q.revision_id = 1002;
+-- Published content is immutable in PostgreSQL (QC-37), so the revision is built as a draft first.
+UPDATE quiz_revisions SET state = 'PUBLISHED' WHERE id = 1002;
 UPDATE quizzes SET latest_published_revision_id = 1002 WHERE id = 101;
 '@
     $revised = Assert-Catalog '?format=TRUE_FALSE' @('Planets Revised', $rivers)

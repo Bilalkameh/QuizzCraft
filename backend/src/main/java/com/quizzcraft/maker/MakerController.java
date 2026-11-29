@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.quizzcraft.common.ApiError;
+
 import static com.quizzcraft.maker.MakerModels.*;
 
 @RestController
