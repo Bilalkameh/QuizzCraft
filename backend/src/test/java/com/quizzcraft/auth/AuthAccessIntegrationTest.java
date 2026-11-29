@@ -13,6 +13,7 @@ import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
@@ -32,9 +33,13 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import javax.sql.DataSource;
 
+import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.awaitility.Awaitility.await;
 
 @EnabledIfEnvironmentVariable(named = "QUIZZCRAFT_TEST_DB_URL", matches = ".+")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -346,6 +351,32 @@ class AuthAccessIntegrationTest {
     }
 
     @Test
+    void publicationPointerRejectsInvalidTargetsAndTargetChanges() throws Exception {
+        var jdbc = app.getBean(JdbcTemplate.class);
+        String owner = makerToken(email());
+        long quiz = request("POST", "/api/my/quizzes", Map.of(), owner).expect(201).required("quizId").asLong();
+        assertThat(jdbc.queryForObject("SELECT latest_published_revision_id FROM quizzes WHERE id = ?", Long.class, quiz))
+                .isNull();
+        long draft = jdbc.queryForObject("SELECT id FROM quiz_revisions WHERE quiz_id = ?", Long.class, quiz);
+        assertPointerViolation(() -> jdbc.update(
+                "UPDATE quizzes SET latest_published_revision_id = ? WHERE id = ?", draft, quiz));
+        assertPointerViolation(() -> jdbc.update(
+                "UPDATE quizzes SET latest_published_revision_id = 1001 WHERE id = ?", quiz));
+        assertPointerViolation(() -> jdbc.update("UPDATE quiz_revisions SET state = 'DRAFT' WHERE id = 1001"));
+        assertPointerViolation(() -> jdbc.update("UPDATE quiz_revisions SET quiz_id = ? WHERE id = 1001", quiz));
+        // The quiz still has no pointer, and the previously published seed still opens.
+        assertThat(jdbc.queryForObject("SELECT latest_published_revision_id FROM quizzes WHERE id = ?", Long.class, quiz))
+                .isNull();
+        assertThat(request("GET", "/api/quizzes/101", null, null).expect(200).required("revisionId").asLong())
+                .isEqualTo(1001);
+    }
+
+    private static void assertPointerViolation(Runnable update) {
+        assertThatThrownBy(update::run).isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("quizzes_latest_publication_fk");
+    }
+
+    @Test
     void makerPublishesInOrderAndPreservesThePreviouslyPublishedRows() throws Exception {
         String owner = makerToken(email());
         String other = makerToken(email());
@@ -368,6 +399,12 @@ class AuthAccessIntegrationTest {
         assertThat(request("PUT", draft, body, owner).expect(422).findValuesAsText("field"))
                 .containsExactly("categoryId");
         body.put("categoryId", categoryId);
+        var questions = body.withArray("questions");
+        questions.addObject().put("type", "MULTIPLE_CHOICE").put("text", "Choices to add later").putArray("choices");
+        JsonNode withEmptyChoices = request("PUT", draft, body, owner).expect(200);
+        assertThat(request("GET", draft, null, owner).expect(200)).isEqualTo(withEmptyChoices);
+        assertThat(withEmptyChoices.at("/questions/2/choices")).isEmpty();
+        questions.remove(2);
         request("PUT", draft, body, owner).expect(200);
         assertThat(request("POST", publish, null, owner).expect(422).findValuesAsText("field"))
                 .containsExactly("questions[1].choices");
@@ -428,17 +465,52 @@ class AuthAccessIntegrationTest {
         assertThat(request("GET", detail, null, null).expect(200)).isEqualTo(catalogDetail);
         assertCatalogContains(catalogDetail);
 
+        assertThat(jdbc.queryForList("SELECT id FROM quiz_revisions WHERE quiz_id = ? AND state = 'DRAFT'",
+                Long.class, quizId)).containsExactly(draftId);
         JsonNode second;
         try (var callers = Executors.newFixedThreadPool(2)) {
-            var firstPublish = callers.submit(() -> request("POST", publish, null, owner));
-            var secondPublish = callers.submit(() -> request("POST", publish, null, owner));
-            Reply one = firstPublish.get();
-            Reply two = secondPublish.get();
+            var dataSource = app.getBean(DataSource.class);
+            Future<Reply> firstPublish;
+            Future<Reply> secondPublish;
+            try (var gate = dataSource.getConnection();
+                 var statement = gate.prepareStatement("SELECT pg_backend_pid() FROM quizzes WHERE id = ? FOR UPDATE")) {
+                gate.setAutoCommit(false);
+                statement.setLong(1, quizId);
+                try (var row = statement.executeQuery()) {
+                    assertThat(row.next()).isTrue();
+                    int blockerPid = row.getInt(1);
+                    firstPublish = callers.submit(() -> request("POST", publish, null, owner));
+                    secondPublish = callers.submit(() -> request("POST", publish, null, owner));
+                    // The second waiter can queue behind the first rather than directly behind the gate.
+                    await().alias("both publish requests waiting on the quiz lock").atMost(10, SECONDS).until(() ->
+                            jdbc.queryForObject("""
+                                    WITH RECURSIVE waiters(pid) AS (
+                                        SELECT ?
+                                        UNION
+                                        SELECT activity.pid FROM pg_stat_activity activity JOIN waiters blocker
+                                            ON blocker.pid = ANY(pg_blocking_pids(activity.pid))
+                                        WHERE activity.datname = current_database()
+                                    )
+                                    SELECT count(*) FROM waiters
+                                    WHERE pid <> ?
+                                    """, Integer.class, blockerPid, blockerPid) == 2);
+                } finally {
+                    gate.rollback();
+                }
+            }
+            Reply one = firstPublish.get(10, SECONDS);
+            Reply two = secondPublish.get(10, SECONDS);
             assertThat(List.of(one.status(), two.status())).containsExactlyInAnyOrder(201, 422);
             second = (one.status() == 201 ? one : two).body();
+            assertThat((one.status() == 422 ? one : two).body().findValuesAsText("field")).containsExactly("draft");
         }
         assertThat(second.path("number").asInt()).isEqualTo(2);
-        assertThat(second.path("revisionId").asLong()).isNotEqualTo(firstId);
+        assertThat(second.path("revisionId").asLong()).isEqualTo(draftId);
+        assertThat(jdbc.queryForList("""
+                SELECT id FROM quiz_revisions WHERE quiz_id = ? AND state = 'PUBLISHED' ORDER BY number
+                """, Long.class, quizId)).containsExactly(firstId, draftId);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM quiz_revisions WHERE quiz_id = ?", Integer.class, quizId))
+                .isEqualTo(2);
         JsonNode latestDetail = request("GET", detail, null, null).expect(200);
         assertThat(latestDetail.path("title").asText()).isEqualTo("Latest publication");
         assertThat(latestDetail.path("revisionId").asLong()).isEqualTo(second.path("revisionId").asLong());

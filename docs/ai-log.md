@@ -153,6 +153,13 @@ Hady asked Codex to fetch the updated master and redo the integration for his op
 
 All 34 PostgreSQL-backed tests passed. Chromium verified both admin workflows, including removal from a retired category and private history after an application and database restart. ESLint and the production build passed. [Combined verification](qc-35-evidence.md#integration-with-qc-34-on-29-november)
 
+## 2026-11-29 · QC-36 · Publication pointer and two refactorings
+
+- **Request and inputs** — Bilal asked Codex to implement ENG-REVIEW and ENG-REFACTOR for QC-36. Read the live Jira ticket, working agreements, README, requirements, QC-26 review, Hady's decision, and PR #22's file list and SQL diff. Fast-forwarded master and branched locally at `de950e0ac2790b48cb7ea7297c38e5ec5a6b6df7`. [Hady's review decision](https://github.com/Bilalkameh/QuizzCraft/pull/11#issuecomment-7244504549)
+- **Implementation** — Used a composite PostgreSQL foreign key to enforce same-quiz published pointers in both directions. Retained the catalog guards and the maker transaction and lock. Moved the category response to a top-level record and extracted ordered question loading from maker metadata loading.
+- **Verification** — `mvn -B verify` with `QUIZZCRAFT_TEST_DB_URL` ran 35 PostgreSQL integration tests with zero failures, errors, or skips. The concurrent publish test demonstrated overlapping requests at the database lock. Separate SQL checks covered a populated legacy upgrade and PR #22's draft-first seed with the new pointer constraint. [Commands, results and refactoring diffs](qc-36-evidence.md)
+- **Human review** — Hady approved the design direction. Peer review of the implementation is pending. Bilal retained commit, push, merge and Jira updates.
+
 ## 2026-11-29 · No ticket yet · category background pictures
 
 - **Tool and request** — Claude Code (Claude Opus 5.5). Rim asked for background pictures on two local quizzes, then changed the request to one picture per category, shown behind any quiz in that category.
