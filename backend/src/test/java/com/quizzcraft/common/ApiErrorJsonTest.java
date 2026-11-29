@@ -1,7 +1,9 @@
 package com.quizzcraft.common;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -28,5 +30,16 @@ class ApiErrorJsonTest {
         assertThat(mapper.writeValueAsString(error)).isEqualTo(
                 "{\"error\":\"VALIDATION_FAILED\",\"message\":\"Quiz cannot be published\",\"fieldErrors\":"
                         + "[{\"field\":\"questions[1].choices\",\"message\":\"Exactly one choice must be correct\"}]}");
+    }
+
+    // QC-40: an error keeps its own copy of the field errors, so nothing can change it after it is created.
+    @Test
+    void fieldErrorsCannotBeChangedAfterCreation() {
+        var title = new ApiError.FieldError("title", "Enter a title");
+        var callerList = new ArrayList<>(List.of(title));
+        var error = new ApiError("VALIDATION_FAILED", "Quiz cannot be published", callerList);
+        callerList.clear();
+        assertThat(error.fieldErrors()).containsExactly(title);
+        assertThatThrownBy(() -> error.fieldErrors().clear()).isInstanceOf(UnsupportedOperationException.class);
     }
 }

@@ -1,0 +1,304 @@
+{
+  "before_6b25f8f": {
+    "K1": {
+      "what": "A signing key shorter than 32 bytes is accepted",
+      "verdict": "NOT CAUGHT",
+      "ran": 61,
+      "failed": []
+    },
+    "K2": {
+      "what": "The configured signing key is ignored",
+      "verdict": "NOT CAUGHT",
+      "ran": 61,
+      "failed": []
+    },
+    "T1": {
+      "what": "A token with any role is accepted",
+      "verdict": "NOT CAUGHT",
+      "ran": 61,
+      "failed": []
+    },
+    "T2": {
+      "what": "A token with any subject is accepted",
+      "verdict": "NOT CAUGHT",
+      "ran": 61,
+      "failed": []
+    },
+    "T3": {
+      "what": "A token without an expiry is accepted",
+      "verdict": "NOT CAUGHT",
+      "ran": 61,
+      "failed": []
+    },
+    "T4": {
+      "what": "A token from another issuer is accepted",
+      "verdict": "NOT CAUGHT",
+      "ran": 61,
+      "failed": []
+    },
+    "T5": {
+      "what": "Expired tokens stay valid for one more minute",
+      "verdict": "NOT CAUGHT",
+      "ran": 61,
+      "failed": []
+    },
+    "L1": {
+      "what": "A zero token lifetime is accepted",
+      "verdict": "NOT CAUGHT",
+      "ran": 61,
+      "failed": []
+    },
+    "P1": {
+      "what": "The 72-byte password limit counts characters",
+      "verdict": "NOT CAUGHT",
+      "ran": 61,
+      "failed": []
+    },
+    "P2": {
+      "what": "Sign-in without a password is not handled",
+      "verdict": "NOT CAUGHT",
+      "ran": 61,
+      "failed": []
+    }
+  },
+  "after_QC-40": {
+    "K1": {
+      "what": "A signing key shorter than 32 bytes is accepted",
+      "verdict": "CAUGHT",
+      "ran": 85,
+      "failed": [
+        {
+          "test": "TokenRulesTest.configuredKeyShorterThan32BytesIsRefused",
+          "status": "failure",
+          "message": " Expecting code to raise a throwable."
+        }
+      ]
+    },
+    "K2": {
+      "what": "The configured signing key is ignored",
+      "verdict": "CAUGHT",
+      "ran": 85,
+      "failed": [
+        {
+          "test": "TokenRulesTest.configuredKeyShorterThan32BytesIsRefused",
+          "status": "failure",
+          "message": " Expecting code to raise a throwable."
+        },
+        {
+          "test": "TokenRulesTest.configuredKeyIsUsedUnchanged",
+          "status": "failure",
+          "message": " expected: [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 97, 98, 99, 100, 101, 102, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 97, 98, 99, 100, 101, 102]  but was: [67,"
+        }
+      ]
+    },
+    "T1": {
+      "what": "A token with any role is accepted",
+      "verdict": "CAUGHT",
+      "ran": 85,
+      "failed": [
+        {
+          "test": "TokenRulesTest.unknownRoleIsRejected(String)[1]",
+          "status": "failure",
+          "message": " Expecting code to raise a throwable."
+        },
+        {
+          "test": "TokenRulesTest.unknownRoleIsRejected(String)[2]",
+          "status": "failure",
+          "message": " Expecting code to raise a throwable."
+        },
+        {
+          "test": "TokenRulesTest.unknownRoleIsRejected(String)[3]",
+          "status": "failure",
+          "message": " Expecting code to raise a throwable."
+        },
+        {
+          "test": "TokenRulesTest.missingRoleIsRejected",
+          "status": "failure",
+          "message": " Expecting code to raise a throwable."
+        }
+      ]
+    },
+    "T2": {
+      "what": "A token with any subject is accepted",
+      "verdict": "CAUGHT",
+      "ran": 85,
+      "failed": [
+        {
+          "test": "TokenRulesTest.subjectThatIsNotAnAccountIdIsRejected(String)[1]",
+          "status": "failure",
+          "message": " Expecting code to raise a throwable."
+        },
+        {
+          "test": "TokenRulesTest.subjectThatIsNotAnAccountIdIsRejected(String)[2]",
+          "status": "failure",
+          "message": " Expecting code to raise a throwable."
+        },
+        {
+          "test": "TokenRulesTest.subjectThatIsNotAnAccountIdIsRejected(String)[3]",
+          "status": "failure",
+          "message": " Expecting code to raise a throwable."
+        },
+        {
+          "test": "TokenRulesTest.subjectThatIsNotAnAccountIdIsRejected(String)[4]",
+          "status": "failure",
+          "message": " Expecting code to raise a throwable."
+        },
+        {
+          "test": "TokenRulesTest.subjectThatIsNotAnAccountIdIsRejected(String)[5]",
+          "status": "failure",
+          "message": " Expecting code to raise a throwable."
+        },
+        {
+          "test": "TokenRulesTest.missingSubjectIsRejected",
+          "status": "failure",
+          "message": " Expecting code to raise a throwable."
+        }
+      ]
+    },
+    "T3": {
+      "what": "A token without an expiry is accepted",
+      "verdict": "CAUGHT",
+      "ran": 85,
+      "failed": [
+        {
+          "test": "TokenRulesTest.missingExpiryIsRejected",
+          "status": "failure",
+          "message": " Expecting code to raise a throwable."
+        }
+      ]
+    },
+    "T4": {
+      "what": "A token from another issuer is accepted",
+      "verdict": "CAUGHT",
+      "ran": 85,
+      "failed": [
+        {
+          "test": "TokenRulesTest.anotherIssuerIsRejected",
+          "status": "failure",
+          "message": " Expecting code to raise a throwable."
+        }
+      ]
+    },
+    "T5": {
+      "what": "Expired tokens stay valid for one more minute",
+      "verdict": "CAUGHT",
+      "ran": 85,
+      "failed": [
+        {
+          "test": "TokenRulesTest.tokenIsRejectedAsSoonAsItExpires",
+          "status": "failure",
+          "message": " Expecting code to raise a throwable."
+        }
+      ]
+    },
+    "L1": {
+      "what": "A zero token lifetime is accepted",
+      "verdict": "CAUGHT",
+      "ran": 85,
+      "failed": [
+        {
+          "test": "TokenRulesTest.tokenLifetimeMustBePositive(String)[1]",
+          "status": "failure",
+          "message": " Expecting code to raise a throwable."
+        }
+      ]
+    },
+    "P1": {
+      "what": "The 72-byte password limit counts characters",
+      "verdict": "CAUGHT",
+      "ran": 85,
+      "failed": [
+        {
+          "test": "AuthAccessIntegrationTest.passwordLimitCountsBytesAndIsNeverTruncated",
+          "status": "failure",
+          "message": "[POST /api/auth/register]  expected: 422  but was: 500"
+        }
+      ]
+    },
+    "P2": {
+      "what": "Sign-in without a password is not handled",
+      "verdict": "CAUGHT",
+      "ran": 85,
+      "failed": [
+        {
+          "test": "AuthAccessIntegrationTest.incompleteOrOversizedSignInGetsTheSamePublicErrorAsAWrongPassword",
+          "status": "failure",
+          "message": "[POST /api/auth/login]  expected: 401  but was: 500"
+        }
+      ]
+    },
+    "C1": {
+      "what": "A category name with a null character reaches the database",
+      "verdict": "CAUGHT",
+      "ran": 85,
+      "failed": [
+        {
+          "test": "AuthAccessIntegrationTest.adminCategoryValidationAndAuthorization",
+          "status": "failure",
+          "message": "[POST /api/admin/categories]  expected: 422  but was: 500"
+        }
+      ]
+    },
+    "E1": {
+      "what": "ApiError keeps the caller list",
+      "verdict": "CAUGHT",
+      "ran": 85,
+      "failed": [
+        {
+          "test": "ApiErrorJsonTest.fieldErrorsCannotBeChangedAfterCreation",
+          "status": "failure",
+          "message": " Expecting actual:  [] to contain exactly (and in same order):  [FieldError[field=title, message=Enter a title]] but could not find the following elements:  [Fi"
+        }
+      ]
+    }
+  },
+  "after_QC-40_scoring_defect": {
+    "S1": {
+      "what": "Blank answer earns a point (points only; not marked correct)",
+      "verdict": "CAUGHT",
+      "ran": 85,
+      "failed": [
+        {
+          "test": "AttemptHistoryIntegrationTest.attemptKeepsItsOriginalRevisionAfterRepublicationRemovalAndRestart",
+          "status": "failure",
+          "message": " expected: 1  but was: 2"
+        },
+        {
+          "test": "AttemptHistoryIntegrationTest.submittedAttemptReopensWithTheSameResultAndAppearsInHistory",
+          "status": "failure",
+          "message": "[GET /api/attempts/{id} returns the 201 submission body]  expected: {&quot;attemptId&quot;:7002,&quot;quizId&quot;:101,&quot;revisionId&quot;:1001,&quot;title&q"
+        },
+        {
+          "test": "AttemptHistoryIntegrationTest.retakesAreSeparateRecordsListedNewestFirst",
+          "status": "failure",
+          "message": " expected: 1  but was: 2"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.mixedSubmissionReturnsOneOfThreeWithFeedback",
+          "status": "failure",
+          "message": " expected: 1  but was: 2"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.finalSelectionsExplicitBlanksAndOmissionsAreGradedOnce",
+          "status": "failure",
+          "message": " expected: 1  but was: 3"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.republicationChangesNewPlayButStillGradesTheOpenedRevision",
+          "status": "failure",
+          "message": " expected: 1  but was: 2"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.distinctRetakesCarryTheirOwnScores",
+          "status": "failure",
+          "message": " expected: 1  but was: 2"
+        },
+        {
+          "test": "PlaySubmissionIntegrationTest.emptyAnswersListScoresZeroOfThree",
+          "status": "failure",
+          "message": " expected: 0  but was: 3"
+        }
+      ]
+    }
+  }
+}

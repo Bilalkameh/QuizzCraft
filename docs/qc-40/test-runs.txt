@@ -1,0 +1,33 @@
+== master 6b25f8f, original tests
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.44 s -- in com.quizzcraft.attempt.AttemptHistoryIntegrationTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.284 s -- in com.quizzcraft.auth.AuthAccessIntegrationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.273 s -- in com.quizzcraft.catalog.CatalogFilterIntegrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in com.quizzcraft.common.ApiErrorJsonTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.535 s -- in com.quizzcraft.maker.PublishedContentGuardIntegrationTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.544 s -- in com.quizzcraft.play.PlaySubmissionIntegrationTest
+[INFO] Tests run: 61, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Total bugs: 5
+[INFO] BUILD SUCCESS
+== new tests, before the production fixes (2 expected failures)
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.259 s -- in com.quizzcraft.attempt.AttemptHistoryIntegrationTest
+[ERROR] Tests run: 15, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 5.524 s <<< FAILURE! -- in com.quizzcraft.auth.AuthAccessIntegrationTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.194 s -- in com.quizzcraft.auth.TokenRulesTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.837 s -- in com.quizzcraft.catalog.CatalogFilterIntegrationTest
+[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.060 s <<< FAILURE! -- in com.quizzcraft.common.ApiErrorJsonTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.654 s -- in com.quizzcraft.maker.PublishedContentGuardIntegrationTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.255 s -- in com.quizzcraft.play.PlaySubmissionIntegrationTest
+[ERROR]   AuthAccessIntegrationTest.adminCategoryValidationAndAuthorization:246 [POST /api/admin/categories] 
+[ERROR]   ApiErrorJsonTest.fieldErrorsCannotBeChangedAfterCreation:42 
+[ERROR] Tests run: 85, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+== QC-40, new tests and fixes
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.95 s -- in com.quizzcraft.attempt.AttemptHistoryIntegrationTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.024 s -- in com.quizzcraft.auth.AuthAccessIntegrationTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.080 s -- in com.quizzcraft.auth.TokenRulesTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.821 s -- in com.quizzcraft.catalog.CatalogFilterIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.quizzcraft.common.ApiErrorJsonTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.021 s -- in com.quizzcraft.maker.PublishedContentGuardIntegrationTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.504 s -- in com.quizzcraft.play.PlaySubmissionIntegrationTest
+[INFO] Tests run: 85, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Total bugs: 3
+[INFO] BUILD SUCCESS
